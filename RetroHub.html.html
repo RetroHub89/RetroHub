@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetroHub Ultimate</title>
+<meta name="theme-color" content="#0b1118">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--ac:#66c0f4;--bg:#1b2838;--bg2:#16202d;--bg3:#101822;--tx:#c7d5e0;--mu:#8f98a0;--card:150px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{display:grid;grid-template-columns:230px 1fr;height:100%}
+aside{background:var(--bg3);overflow:auto;padding:14px 8px;border-right:1px solid #000}
+.logo{font-weight:800;font-size:19px;letter-spacing:.5px;padding:2px 10px 14px}
+.logo b{color:var(--ac)}
+.grp{color:var(--mu);font-size:12px;padding:12px 10px 4px}
+.nav{display:flex;justify-content:space-between;width:100%;padding:7px 10px;border:0;background:none;border-radius:3px;text-align:left}
+.nav:hover{background:#ffffff12}
+.nav.on{background:linear-gradient(90deg,#ffffff24,#ffffff08);color:#fff;box-shadow:inset 3px 0 var(--ac)}
+.nav i{font-style:normal;color:var(--mu)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;gap:10px;align-items:center;padding:12px 18px;background:var(--bg2);border-bottom:1px solid #000}
+.top h1{font-size:18px;margin:0;flex:1;font-weight:600;color:#fff}
+input[type=search],select,.top input{background:#0d141c;border:1px solid #2a3a4a;border-radius:3px;padding:7px 10px}
+.btn{background:linear-gradient(#5c9fd0,#3a73a3);border:0;border-radius:3px;padding:8px 14px;color:#fff;font-weight:600}
+.btn:hover{filter:brightness(1.15)}
+.btn.g{background:#2a3a4a}
+#warn{background:#4a3b12;color:#ffe9a8;padding:8px 18px;font-size:13px;display:flex;gap:12px;align-items:center}
+#warn button{margin-left:auto;background:none;border:0;color:inherit;font-size:16px}
+#grid{flex:1;overflow:auto;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card),1fr));gap:16px;align-content:start}
+.card{position:relative;background:var(--bg2);border-radius:4px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #000a}
+.cv{aspect-ratio:3/4;display:grid;place-items:center;font-size:46px;font-weight:800;color:#fff9;text-shadow:0 2px 8px #0008}
+.badge{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 6px;border-radius:2px;background:#000b;color:#fff}
+.fav{position:absolute;right:4px;top:2px;background:none;border:0;font-size:20px;color:#fff8;text-shadow:0 1px 4px #000}
+.fav.on{color:#ffd54a}
+.ci{padding:8px 9px}
+.ci b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;font-weight:600}
+.ci small{color:var(--mu)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:70px 20px}
+.empty h2{color:#fff;font-weight:600}
+#ov{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column}
+#ov[hidden],#warn[hidden]{display:none}
+#pb{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--bg3)}
+#pb span{flex:1;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st{color:var(--mu);font-weight:400}
+#fr{flex:1;border:0;width:100%;background:#000}
+dialog{background:var(--bg);color:var(--tx);border:1px solid #2a3a4a;border-radius:6px;padding:20px;max-width:540px;width:92%}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;color:#fff;font-size:18px}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row label{flex:0 0 150px}
+.row input[type=text]{flex:1}
+.lim{font-size:12.5px;color:var(--mu);background:#0d141c;padding:10px 12px;border-radius:4px;margin:12px 0}
+.lim li{margin:3px 0}
+#drop{position:fixed;inset:0;background:#1b2838ee;display:none;place-items:center;font-size:26px;color:#fff;z-index:20;border:3px dashed var(--ac)}
+.play{background:linear-gradient(#75b022,#588a1b)!important;font-size:15px;padding:10px 26px;letter-spacing:.5px}
+.hero{margin:14px 18px 0;padding:22px 26px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #ffffff14}
+.hero small{color:#fffa}.hero h2{margin:2px 0;font-size:28px;color:#fff}.hero p{margin:0;color:#fffc}
+.det{display:grid;grid-template-columns:150px 1fr;gap:18px}.det h2{margin:0}.det .cv{border-radius:14px;height:240px;aspect-ratio:auto}
+.mu{color:var(--mu);margin:2px 0 10px}
+.badge,.fav{z-index:2}
+body.deck #app{display:none}
+#dk{display:none;position:fixed;inset:0;z-index:5;flex-direction:column;background:#0b1118;color:#fff;font-family:"Noto Sans","Segoe UI",sans-serif}
+body.deck #dk{display:flex}
+body.deck dialog{font-size:17px}
+#dkbg{position:absolute;inset:0;background:#16202d;filter:blur(40px) brightness(.45) saturate(1.3);transform:scale(1.2);z-index:0}
+#dk>*:not(#dkbg){position:relative;z-index:1}
+.tb{display:flex;gap:10px;align-items:center;padding:16px 36px}
+.tb .lg{font-weight:800;font-size:21px;margin-right:auto;letter-spacing:1px}
+.tb button{background:#ffffff1a;border:0;border-radius:999px;padding:10px 22px;font-size:17px;color:#fff}
+.tb button.on{background:#ffffff40}
+.tb button:focus{outline:3px solid #1a9fff;outline-offset:2px;background:#fff;color:#0b1118}
+#clk{font-size:20px;margin-left:14px}
+#dkinfo{padding:4px 44px;height:112px}
+#dkinfo h1{font-size:40px;margin:0;font-weight:700;text-shadow:0 2px 12px #0009;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dkinfo p{margin:4px 0;font-size:18px;color:#d5deea}
+#dks{flex:1;overflow-y:auto;padding-bottom:40px;scrollbar-width:none}
+#dks h3{font-size:19px;font-weight:600;margin:10px 44px 0;color:#e6edf5}
+.tr{display:flex;gap:20px;padding:26px 44px 30px;overflow-x:auto;scrollbar-width:none}
+.tile{flex:0 0 190px;aspect-ratio:3/4;border:0;border-radius:10px;overflow:hidden;position:relative;padding:0;color:#fff;background-size:cover;transition:transform .15s,box-shadow .15s}
+.tile:focus{outline:0;transform:scale(1.1);box-shadow:0 0 0 4px #fff,0 0 0 8px #1a9fff,0 14px 34px #000c;z-index:3}
+.tile .ini{font-size:56px;font-weight:800;color:#fff9;text-shadow:0 2px 8px #0008}
+.tile i{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 8px;background:linear-gradient(transparent,#000d);font-style:normal;font-size:14px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{position:absolute;right:8px;top:4px;font-style:normal;color:#ffd54a;font-size:20px}
+.dkempty{text-align:center;padding:90px 20px;font-size:20px;color:#cfd8e3}
+.hint{display:flex;gap:28px;padding:12px 44px;background:#000a;font-size:16px;color:#d5deea}
+.gl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:700;margin-right:8px;color:#000;background:#ccc}
+.gl.a{background:#7bd152}.gl.b{background:#f0524f}.gl.x{background:#3d9be9}.gl.y{background:#f5c518}
+.tb button{white-space:nowrap;flex:0 0 auto}.tb .lg{flex:1 0 auto}
+#vpad{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none;z-index:4}
+#vpad[hidden]{display:none}
+#vpad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;width:58px;height:58px;border-radius:50%;border:2px solid #fff6;background:#0009;color:#fff;font-size:18px;font-weight:700}
+#vpad button:active{background:#1a9fffcc}
+.dp{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:2px}
+.dp [data-k=u]{grid-area:1/2}.dp [data-k=l]{grid-area:2/1}.dp [data-k=r]{grid-area:2/3}.dp [data-k=d]{grid-area:3/2}
+.ab{display:flex;gap:10px;align-items:flex-end}
+#stor{margin:18px 10px 0;font-size:12px;color:var(--mu);line-height:1.5}
+.card::after{content:"Ouvrir";position:absolute;left:0;right:0;top:0;aspect-ratio:3/4;display:grid;place-items:center;font-size:15px;font-weight:600;color:#fff;background:#0008;opacity:0;transition:opacity .15s;pointer-events:none;z-index:1}
+.card:hover::after,.card:focus-visible::after{opacity:1}
+#toast{position:fixed;right:20px;bottom:20px;background:#2a475e;color:#fff;padding:11px 16px;border-radius:3px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:30}
+#toast.on{opacity:1;transform:none}
+@media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{display:flex;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #000}aside .logo,aside .grp,#stor{display:none}#nav{display:flex;gap:4px}.nav{white-space:nowrap;width:auto;gap:8px}.top{flex-wrap:wrap}.top h1{flex:1 0 100%}#dkinfo{height:84px;padding:4px 18px}#dkinfo h1{font-size:26px}.tr{padding-left:18px;padding-right:18px}#dks h3{margin-left:18px}.tb{padding:10px 14px;overflow-x:auto}.tile{flex-basis:150px}}
+@media(pointer:coarse){.hint{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ===== RetroHub : design ===== */
+:root{--bg:#0a0f1a;--bg2:#111a2b;--bg3:#080c15;--tx:#d6e0ee;--mu:#8393ab;--r:16px}
+body{background:radial-gradient(1200px 700px at 85% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%),radial-gradient(900px 600px at -10% 110%,color-mix(in srgb,var(--ac2,#7b3fe4) 22%,transparent),transparent 60%),var(--bg);font-family:Inter,"Segoe UI",system-ui,Roboto,sans-serif}
+aside{background:color-mix(in srgb,var(--bg3) 82%,transparent);backdrop-filter:blur(18px);border-right:1px solid #ffffff14}
+.logo{font-size:21px;font-weight:900;padding:6px 12px 18px;background:linear-gradient(90deg,#fff,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo b{color:transparent}
+.nav{border-radius:10px;padding:9px 12px;transition:.15s;color:#b9c6d9}
+.nav:hover{background:#ffffff14;transform:translateX(2px)}
+.nav.on{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,transparent),#ffffff08);box-shadow:inset 3px 0 var(--ac),0 4px 18px #0006;color:#fff}
+.grp{letter-spacing:1.5px;text-transform:uppercase;font-size:11px;padding-top:18px}
+.top{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:800}
+input[type=search],select,.top input{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:999px;padding:8px 14px;transition:.15s}
+input[type=search]:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent);outline:0}
+select option{background:var(--bg2)}
+.btn{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#6a3df0));border-radius:999px;padding:9px 18px;box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 35%,transparent);transition:.15s;color:#06101c}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.btn.g{background:#ffffff14;box-shadow:none;color:#e8eef8;border:1px solid #ffffff1a}
+.play{background:linear-gradient(135deg,#7bd94a,#2fa84f)!important;color:#04140a!important;box-shadow:0 6px 22px #3fcf6a55!important}
+#grid{gap:22px;padding:24px}
+.card{background:var(--bg2);border-radius:var(--r);border:1px solid #ffffff12;box-shadow:0 6px 20px #0006;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.card:hover,.card:focus-visible{transform:translateY(-8px) scale(1.03);border-color:var(--ac);box-shadow:0 18px 40px #000b,0 0 0 1px var(--ac),0 0 34px color-mix(in srgb,var(--ac) 40%,transparent)}
+.cv{position:relative;overflow:hidden}
+.cv img,.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
+.cv .snap,.tile .snap{opacity:0;z-index:1}
+.card:hover .snap,.tile:focus .snap,.tile:hover .snap{opacity:1}
+.card:hover .art,.tile:hover .art{transform:scale(1.08)}
+.cv .ini2{position:relative;z-index:0}
+.card::after{content:"▶";inset:auto;left:50%;top:calc(50% - 20px);transform:translate(-50%,-50%) scale(.6);width:54px;height:54px;border-radius:50%;aspect-ratio:1;background:color-mix(in srgb,var(--ac) 85%,#000);font-size:20px;box-shadow:0 8px 24px #000a;transition:.25s}
+.card:hover::after,.card:focus-visible::after{transform:translate(-50%,-50%) scale(1)}
+.card .cv::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,#000c);z-index:1;pointer-events:none}
+.badge{border-radius:999px;backdrop-filter:blur(6px);background:#000a;padding:3px 9px;font-size:10.5px}
+.fav{z-index:3;font-size:22px;transition:.15s}.fav:hover{transform:scale(1.25)}
+.ci{background:var(--bg3);padding:10px 12px}
+.hero{border-radius:20px;min-height:170px;position:relative;overflow:hidden;box-shadow:0 14px 40px #0008;background-size:cover!important;background-position:center!important}
+.hero>*{position:relative;z-index:1}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060a12f0,#060a1255)}
+.hero h2{font-size:34px;font-weight:900}
+dialog{background:color-mix(in srgb,var(--bg2) 96%,transparent);border:1px solid #ffffff22;border-radius:20px;box-shadow:0 30px 80px #000c;backdrop-filter:blur(20px)}
+dialog::backdrop{backdrop-filter:blur(6px)}
+.lim{border:1px solid #ffffff10;background:#ffffff08}
+.tile{border-radius:16px}.tile .ini{position:relative;z-index:0}.tile i,.tile em{z-index:3}
+#dkbg{filter:blur(34px) brightness(.5) saturate(1.4)}
+.tb button{backdrop-filter:blur(8px)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#ffffff24;border-radius:9px}
+#prog{height:5px;background:#ffffff18;border-radius:9px;overflow:hidden;margin-top:6px}#prog i{display:block;height:100%;width:0;background:var(--ac)}
+
+/* ===== v3 : fond dynamique + animations ===== */
+#dkbg{overflow:hidden;filter:blur(8px) brightness(.7) saturate(1.3)!important;transform:scale(1.1)}
+#dkbg .bgl{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;transform:scale(1.08)}
+#dkbg .bgl.on{opacity:1;animation:kb 16s ease-out forwards}
+#dkbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 80%,transparent),transparent 60%),linear-gradient(transparent 35%,color-mix(in srgb,var(--bg) 95%,transparent) 92%)}
+@keyframes kb{to{transform:scale(1.2)}}
+@keyframes up{from{opacity:0;transform:translateY(22px) scale(.96)}}
+@keyframes sl{from{opacity:0;transform:translateX(-26px)}}
+@keyframes pop{50%{transform:scale(1.14)}}
+.card,.tile{animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}
+#dkinfo.swap h1,#dkinfo.swap p{animation:sl .45s cubic-bezier(.2,.8,.2,1) backwards}
+#dkinfo.swap p{animation-delay:.08s}
+.tile{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.tile:focus{transform:scale(1.12) translateY(-6px);box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ac),0 22px 44px #000d,0 0 50px color-mix(in srgb,var(--ac) 55%,transparent)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff30 50%,transparent 65%);transform:translateX(-120%);pointer-events:none;z-index:2}
+.tile:focus::after{transform:translateX(120%);transition:transform .8s}
+.fav.on{animation:pop .35s}
+#toast{transition:.4s cubic-bezier(.2,.8,.2,1)}
+dialog[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}
+
+/* ===== v4 : effet PS5 ===== */
+.tile,.card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;transform-style:preserve-3d;will-change:transform}
+.tile:focus,.tile:hover{transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.13) translateY(-8px);transition:transform .15s ease-out,box-shadow .3s;z-index:3;animation:up .5s backwards,ring 1.8s ease-in-out infinite}
+.card:hover,.card:focus-visible{transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.05) translateY(-8px);transition:transform .15s ease-out,box-shadow .3s}
+.tile::before,.card .cv>.gl2{content:"";position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),#ffffff55,transparent 55%);transition:opacity .25s}
+.tile:focus::before,.tile:hover::before{opacity:1}
+.card:hover .cv>.gl2{opacity:1}
+.tile i{transform:translateY(100%);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tile:focus i,.tile:hover i{transform:none;opacity:1}
+@keyframes ring{0%,100%{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--ac),0 22px 44px #000d,0 0 30px color-mix(in srgb,var(--ac) 40%,transparent)}50%{box-shadow:0 0 0 3px #fff,0 0 0 10px color-mix(in srgb,var(--ac) 70%,transparent),0 26px 50px #000d,0 0 64px color-mix(in srgb,var(--ac) 70%,transparent)}}
+
+/* ===== v5 : onglets façon PS5 + correctifs ===== */
+@media(hover:none){.tile i{transform:none;opacity:1}}
+.tb{overflow-x:auto;scrollbar-width:none}
+.tb button,.nav{position:relative;overflow:hidden;--rx:0deg;--ry:0deg;--mx:50%;--my:50%}
+.tb button{transition:transform .15s ease-out,background .2s,color .2s,box-shadow .3s}
+.tb button::before,.nav::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--mx) var(--my),#ffffff66,transparent 60%)}
+.tb button:hover::before,.tb button:focus::before,.nav:hover::before{opacity:1}
+.tb button:hover{background:#ffffff38}
+.tb button:hover,.tb button:focus{transform:perspective(500px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.1) translateY(-3px);animation:tabring 1.8s ease-in-out infinite;z-index:3}
+.tb button.on:not(:focus)::after{content:"";position:absolute;left:24%;right:24%;bottom:5px;height:3px;border-radius:3px;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:grow .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes tabring{0%,100%{box-shadow:0 8px 22px #0009,0 0 14px color-mix(in srgb,var(--ac) 40%,transparent)}50%{box-shadow:0 12px 30px #000b,0 0 34px color-mix(in srgb,var(--ac) 80%,transparent)}}
+.nav{transition:transform .15s ease-out,background .2s,box-shadow .3s}
+.nav:hover,.nav:focus-visible{transform:perspective(500px) rotateX(var(--rx)) rotateY(var(--ry)) translateX(6px) scale(1.03);box-shadow:0 8px 22px #000a,0 0 20px color-mix(in srgb,var(--ac) 40%,transparent)}
+.nav.on i{color:var(--ac);font-weight:700;animation:pop .45s}
+.nav>*{position:relative}
+#dks h3{animation:sl .45s cubic-bezier(.2,.8,.2,1) backwards}
+
+/* ===== v6 : petite image Xbox + correctifs ===== */
+#dk>#dkart{position:absolute;right:44px;top:88px;width:250px;aspect-ratio:16/9;border-radius:16px;background:center/cover;box-shadow:0 18px 50px #000c,0 0 0 1px #ffffff2e;opacity:0;transform:translateX(40px) scale(.92);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#dk>#dkart.in{opacity:1;transform:none}
+#dk>#dkart.pt{width:130px;aspect-ratio:3/4;right:56px}
+#dkinfo h1{max-width:calc(100% - 330px)}
+@media(max-width:700px){#dk>#dkart{display:none}#dkinfo h1{max-width:none}}
+.ipv{display:flex;gap:16px;align-items:flex-end}.ipv small{display:block;color:var(--mu);margin-bottom:6px}
+.pv{height:150px;aspect-ratio:3/4;border-radius:12px;background-size:cover;border:1px solid #ffffff22}.pv.wide{aspect-ratio:16/9}
+.row{flex-wrap:wrap}
+.tb{overflow:visible}
+@media(max-width:1250px){.tb{overflow-x:auto;padding-top:24px;padding-bottom:20px}}
+aside{overflow-x:hidden}
+.tr{padding-top:40px;padding-bottom:42px}
+
+/* ===== Interface ===== */
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#1a2a4a,#05080f);animation:spl 1s 1.1s forwards;pointer-events:none}
+#splash b{display:block;font-size:clamp(34px,8vw,64px);font-weight:900;letter-spacing:3px;text-align:center;background:linear-gradient(90deg,#fff,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent;animation:zi 1.1s cubic-bezier(.2,.8,.2,1)}
+#splash small{display:block;text-align:center;color:var(--mu);letter-spacing:8px;margin-top:8px;animation:zi 1.4s .2s backwards}
+@keyframes spl{to{opacity:0;visibility:hidden}}
+@keyframes zi{from{opacity:0;transform:scale(.7);filter:blur(12px)}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+.pk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;background:none;border:0;color:inherit;cursor:pointer;margin-top:4px}
+.pk.on,.pk:hover{background:#ffffff1c}.pk.on{box-shadow:inset 3px 0 var(--ac)}
+.pc{width:34px;height:44px;border-radius:7px;background-size:cover;flex:none}.pk small{margin-left:auto;color:var(--mu)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:10px 0}
+.kp div{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:12px;text-align:center}.kp b{display:block;font-size:20px}.kp small{color:var(--mu)}
+.br{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.br span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br em{font-style:normal;color:var(--mu)}
+.br i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2,#7b3fe4));animation:bar .7s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:left}
+@keyframes bar{from{transform:scaleX(0)}}
+
+/* ===== Interface : thèmes + démarrage console ===== */
+#splash{animation:none;pointer-events:auto;cursor:pointer;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--ac) 28%,var(--bg2)),var(--bg3) 70%);transition:opacity .6s,visibility .6s,transform .7s}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.1)}
+.sp-in{text-align:center}
+.sp-bar{width:min(300px,70vw);height:4px;background:#ffffff1f;border-radius:9px;margin:28px auto 0;overflow:hidden}
+.sp-bar i{display:block;height:100%;background:linear-gradient(90deg,transparent,var(--ac),#fff);transform:translateX(-100%);animation:spb 1.8s ease-in-out forwards}
+@keyframes spb{to{transform:none}}
+#sp-t{color:var(--mu);margin-top:16px;letter-spacing:2px;font-size:13px;opacity:0;animation:spt .5s 1.9s forwards,spk 1.6s 2.4s infinite}
+@keyframes spt{to{opacity:1}}@keyframes spk{50%{opacity:.35}}
+.thm{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.thm button{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:999px;border:1px solid #ffffff22;background:var(--c2);color:#fff;cursor:pointer;font-size:12.5px;transition:.15s}
+.thm button i{width:16px;height:16px;border-radius:50%;background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.thm button:hover{transform:translateY(-2px)}.thm button.on{outline:2px solid var(--c1);box-shadow:0 0 18px color-mix(in srgb,var(--c1) 50%,transparent)}
+body,aside,.top,.card,dialog{transition:background-color .4s}
+
+/* ===== Interface : plus agréable à regarder ===== */
+#aur{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#aur i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.32;will-change:transform;transition:background .8s}
+#aur i:nth-child(1){background:var(--ac);top:-25vmax;left:-12vmax;animation:fl1 26s ease-in-out infinite alternate}
+#aur i:nth-child(2){background:var(--ac2,#7b3fe4);bottom:-28vmax;right:-14vmax;animation:fl2 31s ease-in-out infinite alternate}
+#aur i:nth-child(3){background:color-mix(in srgb,var(--ac) 50%,var(--ac2,#7b3fe4));top:30%;left:38%;width:34vmax;height:34vmax;opacity:.16;animation:fl3 24s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(22vmax,14vmax) scale(1.15)}}
+@keyframes fl2{to{transform:translate(-20vmax,-12vmax) scale(1.2)}}
+@keyframes fl3{to{transform:translate(-14vmax,10vmax) scale(.8)}}
+#dks h3{display:flex;align-items:center;gap:16px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mu);font-weight:700}
+#dks h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffffff2e,transparent)}
+#dkinfo h1{font-size:clamp(26px,3.4vw,40px);font-weight:900;letter-spacing:-.5px;text-shadow:0 4px 34px #000b}
+#dkinfo p{text-shadow:0 2px 14px #000b;letter-spacing:.5px}
+.tile{border-radius:18px;box-shadow:inset 0 0 0 1px #ffffff1a,0 8px 22px #0007}
+.tr{scroll-behavior:smooth}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--bg2) 92%,#fff),var(--bg2))}
+.hero{box-shadow:0 18px 50px #0009,inset 0 0 0 1px #ffffff18}
+
+/* ===== Thème « pro » : sobre, plat, cohérent ===== */
+body{background:var(--bg);font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#aur{display:none}
+aside{backdrop-filter:none;background:var(--bg3);border-right:1px solid #ffffff12}
+.top{backdrop-filter:none;background:var(--bg);border-bottom:1px solid #ffffff12}
+.logo{background:none;-webkit-text-fill-color:currentColor;color:var(--tx);font-size:17px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.logo b{color:var(--ac);-webkit-text-fill-color:var(--ac)}
+.top h1{font-size:20px;font-weight:700}
+.nav{border-radius:8px;padding:8px 12px}
+.nav:hover,.nav:focus-visible{transform:none;box-shadow:none;background:#ffffff0d}
+.nav.on{background:#ffffff12;box-shadow:inset 2px 0 var(--ac);color:#fff}
+.nav::before{display:none}
+.nav.on i{animation:none}
+.btn{background:var(--ac);color:#06101c;box-shadow:none;border-radius:8px;font-weight:600;padding:8px 16px}
+.btn:hover{transform:none;filter:brightness(1.1)}
+.btn.g{background:transparent;border:1px solid #ffffff26;color:var(--tx)}.btn.g:hover{background:#ffffff0f}
+.play{background:var(--ac)!important;color:#06101c!important;box-shadow:none!important}
+input[type=search],select,.top input{border-radius:8px;background:#ffffff0a}
+.card{background:var(--bg2);border:1px solid #ffffff12;border-radius:10px;box-shadow:none}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:#ffffff40;box-shadow:0 12px 26px #0008}
+.card .cv>.gl2,.card .cv::after{display:none}
+.card::after{width:42px;height:42px;font-size:15px;background:var(--ac);color:#06101c;box-shadow:none}
+.badge{background:#000b;backdrop-filter:none;border-radius:6px}
+.ci{background:var(--bg2)}
+.tile{border-radius:12px;box-shadow:inset 0 0 0 1px #ffffff14}
+.tile:focus,.tile:hover{transform:scale(1.06);animation:up .35s backwards;box-shadow:0 0 0 2px #fff,0 14px 30px #000a;z-index:3}
+.tile::before,.tile::after{display:none}
+.tb button:hover,.tb button:focus{transform:scale(1.04);animation:none;box-shadow:none}
+.tb button::before{display:none}
+.tb button.on:not(:focus)::after{height:2px;box-shadow:none}
+.hero{border-radius:14px;box-shadow:none;border:1px solid #ffffff14}
+.hero h2{font-size:28px;font-weight:800}
+dialog{backdrop-filter:none;background:var(--bg2);border-radius:14px;box-shadow:0 24px 60px #000a}
+dialog::backdrop{backdrop-filter:none;background:#000b}
+#dkinfo h1{font-size:clamp(24px,3vw,36px);font-weight:800;text-shadow:0 2px 16px #000a}
+#dk>#dkart{border-radius:12px;box-shadow:0 12px 34px #000a}
+#splash{background:var(--bg3)}
+#splash b{background:none;-webkit-text-fill-color:#fff;color:#fff;letter-spacing:10px;font-weight:300;filter:none}
+.sp-bar{height:2px}.sp-bar i{background:var(--ac)}
+.br i{background:var(--ac)}
+.thm button.on{box-shadow:none}
+
+/* ===== Menu en deux rangées ===== */
+.tb.tb2{padding-top:0!important;padding-bottom:10px;margin-top:-6px;justify-content:flex-start}
+.tb2 button{font-size:14px;padding:7px 16px;background:transparent;border:1px solid #ffffff1f}
+.tb2 button:focus{background:#fff;color:#0b1118;border-color:#fff}
+#dk>#dkart{top:132px}
+.hint .gl{margin-right:4px}
+</style>
+</head>
+<body>
+<div id="splash"><div class="sp-in"><b>RETROHUB</b><div class="sp-bar"><i></i></div><p id="sp-t">Appuyez sur une touche ou touchez l'écran</p></div></div>
+<div id="app">
+ <aside>
+  <div class="logo">RETRO<b>HUB</b> ULTIMATE</div>
+  <div id="nav"></div>
+  <div id="stor"></div>
+ </aside>
+ <main>
+  <div class="top">
+   <h1 id="ttl">Bibliothèque</h1>
+   <input type="search" id="q" placeholder="Rechercher (touche /)" aria-label="Rechercher">
+   <select id="sort" aria-label="Trier">
+    <option value="name">Nom</option><option value="added">Ajout récent</option>
+    <option value="last">Joué récemment</option><option value="time">Temps de jeu</option>
+   </select>
+   <button class="btn" id="imp">＋ ROM</button>
+   <button class="btn g" id="set">⚙ Paramètres</button>
+   <button class="btn g" id="gm">🎮 Mode SteamOS</button>
+   <button class="btn g" id="apb">＋ Application</button>
+   <button class="btn g" id="imgb">🖼 Images</button>
+   <button class="btn g" id="palb">🔍 Rechercher</button><button class="btn g" id="rndb">🎲 Au hasard</button><button class="btn g" id="stb">📊 Stats</button><button class="btn g" id="thmb">🎨 Thème</button>
+   <button class="btn g" id="urlb">🌐 Jouer en ligne</button>
+   <input type="file" id="file" multiple hidden>
+  </div>
+  <div id="warn" hidden></div>
+  <div id="hero"></div>
+  <div id="grid"></div>
+ </main>
+</div>
+<div id="dk">
+ <div id="dkbg"></div>
+ <div class="tb rw"><span class="lg">RETROHUB</span><button data-k="all">Bibliothèque</button><button data-k="retro">Rétro</button><button data-k="app">Applications</button><button data-k="h5">HTML5</button><button data-k="fav">Favoris</button><button id="dkpal">🔍 Rechercher</button><button id="dkset">⚙ Paramètres</button><button id="dkdesk">Bureau</button><span id="clk"></span></div>
+ <div class="tb tb2 rw"><button id="dkimp">＋ ROM</button><button id="dkapp">＋ Application</button><button id="dkurl">🌐 Jouer en ligne</button><button id="dkimg">🖼 Images</button><button id="dkimgs">🎨 Images du jeu</button><button id="dkrnd">🎲 Au hasard</button><button id="dkst">📊 Stats</button><button id="dkthm">🎨 Thème</button></div>
+ <div id="dkinfo"></div><div id="dkart"></div>
+ <div id="dks"></div>
+ <div class="hint"><span><b class="gl a">A</b>Jouer</span><span><b class="gl x">X</b>Détails</span><span><b class="gl y">Y</b>Favori</span><span><b class="gl b">B</b>Retour</span><span><b class="gl">LB</b><b class="gl">RB</b>Onglets</span><span><b class="gl">☰</b>Paramètres</span></div>
+</div>
+<div id="ov" hidden>
+ <div id="pb">
+  <button class="btn g" id="back">◀ Bibliothèque</button>
+  <span><em id="pt"></em> <em id="st"></em></span>
+  <button class="btn g" id="tabbtn" hidden>Ouvrir dans un onglet</button><button class="btn g" id="vpbtn" hidden>🎮 Boutons</button><button class="btn g" id="fs">Plein écran</button>
+ </div>
+ <div id="vpad" hidden><div class="dp"><button data-k="u">▲</button><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="d">▼</button></div><div class="ab"><button data-k="s">☰</button><button data-k="x">X</button><button data-k="b">B</button><button data-k="a">A</button></div></div>
+ <iframe id="fr" allow="autoplay; gamepad; fullscreen" allowfullscreen title="Émulateur"></iframe>
+</div>
+<dialog id="dlg"></dialog>
+<div id="drop">Déposez vos ROM ici</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Consoles : [nom, cœur EmulatorJS, couleur, extensions] ---------- */
+const CON={
+nes:["NES","nes","#e4000f",["nes","unf","unif"]],
+snes:["Super Nintendo","snes","#8e7cc3",["smc","sfc","fig","swc"]],
+gb:["Game Boy","gb","#8bac0f",["gb"]],
+gbc:["Game Boy Color","gb","#b146c2",["gbc"]],
+gba:["Game Boy Advance","gba","#5a4fcf",["gba"]],
+nds:["Nintendo DS","nds","#9aa0a6",["nds"]],
+n64:["Nintendo 64","n64","#2e9e4f",["z64","n64","v64"]],
+md:["Mega Drive","segaMD","#1e6fd9",["md","gen","smd"]],
+sms:["Master System","segaMS","#d33a3a",["sms"]],
+gg:["Game Gear","segaGG","#3a3a9a",["gg"]],
+psx:["PlayStation","psx","#9a9a9a",["cue","pbp","chd","iso","img","m3u"]],
+a26:["Atari 2600","atari2600","#c8742a",["a26"]],
+a78:["Atari 7800","atari7800","#b8502a",["a78"]],
+lynx:["Atari Lynx","lynx","#e0a020",["lnx"]],
+pce:["PC Engine","pce","#e08a1e",["pce"]],
+ngp:["Neo Geo Pocket","ngp","#2aa6a6",["ngp","ngc"]],
+big:["Gros jeux (PS2, GameCube, Wii…)","","#555",[]],
+psp:["PSP (ISO/CSO)","psp","#2b2f3a",["cso"]],
+app:["Mes applications","","#6a5acd",[]],
+h5:["Jeux HTML5","","#e08a1e",[]]
+};
+const CU={},BU={};
+const isApp=g=>g.con==="app"||g.con==="h5";
+const cvs=(g,h)=>CU[g.id]?`background:url(${CU[g.id]}) center/cover`:`background:linear-gradient(160deg,hsl(${h} 45% 38%),${CON[g.con][2]}88 80%,#0d141c)`;
+
+const LR={nes:"Nintendo - Nintendo Entertainment System",snes:"Nintendo - Super Nintendo Entertainment System",gb:"Nintendo - Game Boy",gbc:"Nintendo - Game Boy Color",gba:"Nintendo - Game Boy Advance",nds:"Nintendo - Nintendo DS",n64:"Nintendo - Nintendo 64",md:"Sega - Mega Drive - Genesis",sms:"Sega - Master System - Mark III",gg:"Sega - Game Gear",psx:"Sony - PlayStation",psp:"Sony - PlayStation Portable",big:"Sony - PlayStation 2",a26:"Atari - 2600",a78:"Atari - 7800",lynx:"Atari - Lynx",pce:"NEC - PC Engine - TurboGrafx 16",ngp:"SNK - Neo Geo Pocket"};
+function arts(g){if(isApp(g)||!LR[g.con])return null;const bs=["https://raw.githubusercontent.com/libretro-thumbnails/"+LR[g.con].replace(/ /g,"_")+"/master/"],f=(g.file||"").replace(/\.[^.]+$/,""),nm=[...new Set([f,g.name,g.name+" (USA)",g.name+" (Europe)"] .filter(Boolean))],L=k=>bs.flatMap(b=>nm.map(n=>b+k+"/"+encodeURIComponent(n.replace(/[&*\/:`<>?\\|"]/g,"_")).replace(/'/g,"%27")+".png"));return{box:L("Named_Boxarts"),snap:L("Named_Snaps")}}
+function artErr(m){const l=m.dataset.l.split("|"),i=+m.dataset.i+1;if(i>=l.length)m.remove();else{m.dataset.i=i;m.src=l[i]}}
+const im1=(c,l)=>`<img class="${c}" loading="lazy" referrerpolicy="no-referrer" alt="" data-l="${l.join("|")}" data-i="0" src="${l[0]}" onerror="artErr(this)">`;
+async function wikiArt(g){const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(g.name+" video game")+"&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*");const j=await r.json(),pg=j.query&&Object.values(j.query.pages)[0];return pg&&pg.thumbnail?pg.thumbnail.source:null}
+function paintCover(id){const g=games.find(x=>x.id===id);if(!g)return;document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{const cv=el.classList.contains("tile")?el:el.querySelector(".cv");if(!cv)return;cv.style.cssText+=";"+cvs(g,hue(g.name));cv.querySelectorAll(".ini,.ini2,img.art").forEach(n=>n.remove())})}
+async function autoCover(g){if(CU[g.id]||isApp(g))return;const a=arts(g);let b=null;
+ if(a)for(const u of a.box.slice(0,6)){try{const r=await fetch(u);if(r.ok){b=await r.blob();break}}catch(e){}}
+ if(!b){try{const w=await wikiArt(g);if(w){const r=await fetch(w);if(r.ok)b=await r.blob()}}catch(e){}}
+ if(b){try{await setCover(g.id,b);paintCover(g.id);return}catch(e){}}
+ g.tried=Date.now();await save(g)}
+const PR={};function probe(g){const a=arts(g);if(!a)return Promise.resolve(null);return PR[g.id]||(PR[g.id]=(async()=>{for(const u of[...a.snap,...a.box])if(await new Promise(ok=>{const i=new Image();i.onload=()=>ok(1);i.onerror=()=>ok(0);i.src=u}))return u;return null})())}
+const artImgs=g=>{if(BU[g.id])return`<img class="snap" alt="" src="${BU[g.id]}">`;const a=arts(g);return a?(CU[g.id]?"":im1("art",a.box))+im1("snap",a.snap):""};
+const AMB=["zip","7z","bin","rom",""];
+const guess=n=>{const e=(n.split(".").pop()||"").toLowerCase();for(const k in CON)if(CON[k][3].includes(e))return k;return null};
+
+/* ---------- IndexedDB ---------- */
+const DB=new Promise((ok,ko)=>{const r=indexedDB.open("retrohub",1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("games",{keyPath:"id"});d.createObjectStore("roms");d.createObjectStore("kv")};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function idb(store,mode,fn){const d=await DB;return new Promise((ok,ko)=>{const t=d.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>ko(t.error)})}
+
+/* ---------- État ---------- */
+let games=[],view="all",S={accent:"#66c0f4",size:150,vol:0.7,cdn:"https://cdn.emulatorjs.org/stable/data/",autoFs:false,ui:"deck"};
+const save=g=>g.temp?Promise.resolve():idb("games","readwrite",s=>s.put(g));
+
+const THEMES={
+ steam:{n:"SteamOS",ac:"#66c0f4",bg:"#0a0f1a",bg2:"#111a2b",bg3:"#080c15",ac2:"#7b3fe4"},
+ ps:{n:"PlayStation",ac:"#3b82ff",bg:"#050a1f",bg2:"#0c1740",bg3:"#030615",ac2:"#6d8dff"},
+ xbox:{n:"Xbox",ac:"#6fd62b",bg:"#07110a",bg2:"#10221a",bg3:"#040a06",ac2:"#107c10"},
+ switch:{n:"Switch",ac:"#ff4554",bg:"#14141c",bg2:"#20202e",bg3:"#0b0b11",ac2:"#00c3e3"},
+ retro:{n:"Rétro CRT",ac:"#ffb000",bg:"#130d04",bg2:"#241808",bg3:"#0b0702",ac2:"#ff6a00"},
+ sakura:{n:"Sakura",ac:"#ff7eb6",bg:"#170a14",bg2:"#2a1424",bg3:"#0e060c",ac2:"#a05bff"},
+ minuit:{n:"Minuit",ac:"#a78bfa",bg:"#0b0a1a",bg2:"#171533",bg3:"#06050f",ac2:"#4f46e5"}};
+function cycleTheme(){const k=Object.keys(THEMES),n=k[(k.indexOf(S.theme||"steam")+1)%k.length];S.theme=n;S.accent=THEMES[n].ac;idb("kv","readwrite",s=>s.put(S,"settings"));applySettings();toast("Thème : "+THEMES[n].n)}
+function applySettings(){const r=document.documentElement.style,t=THEMES[S.theme]||THEMES.steam;["bg","bg2","bg3","ac2"].forEach(k=>r.setProperty("--"+k,t[k]));r.setProperty("--ac",S.accent);r.setProperty("--card",S.size+"px");document.body.classList.toggle("deck",S.ui!=="classic");renderDeck()}
+
+/* ---------- Rendu ---------- */
+function renderNav(){
+ const cnt=k=>games.filter(g=>g.con===k).length;
+ let h=`<button class="nav" data-v="all">Bibliothèque <i>${games.length}</i></button>
+ <button class="nav" data-v="retro">Émulateur rétro <i>${games.filter(g=>!isApp(g)).length}</i></button>
+ <button class="nav" data-v="app">Mes applications <i>${cnt("app")}</i></button>
+ <button class="nav" data-v="h5">Jeux HTML5 <i>${cnt("h5")}</i></button>
+ <button class="nav" data-v="fav">★ Favoris <i>${games.filter(g=>g.fav).length}</i></button>
+ <button class="nav" data-v="recent">Joués récemment <i>${games.filter(g=>g.last).length}</i></button>
+ <div class="grp">Consoles</div>`;
+ for(const k in CON){const n=cnt(k);if(k!=="app"&&k!=="h5"&&(n||view===k))h+=`<button class="nav" data-v="${k}"><span><span class="dot" style="background:${CON[k][2]}"></span>${CON[k][0]}</span><i>${n}</i></button>`}
+ const cats=[...new Set(games.map(g=>g.cat).filter(Boolean))].sort();
+ if(cats.length)h+='<div class="grp">Catégories</div>'+cats.map(c=>`<button class="nav" data-v="cat:${esc(c)}"><span>▪ ${esc(c)}</span><i>${games.filter(g=>g.cat===c).length}</i></button>`).join("");
+ $("#nav").innerHTML=h;
+ $("#nav").querySelectorAll(".nav").forEach(b=>{if(b.dataset.v===view)b.classList.add("on");b.onclick=()=>{view=b.dataset.v;render()}});
+}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h}
+function fmtT(s){return !s?"Jamais joué":s<60?"Moins d'1 min":s<3600?Math.round(s/60)+" min":(s/3600).toFixed(1)+" h"}
+function render(){
+ renderNav();renderDeck();renderHero();
+ const q=$("#q").value.trim().toLowerCase(),so=$("#sort").value;
+ let l=games.filter(g=>(view==="all"||(view==="fav"&&g.fav)||(view==="recent"&&g.last)||view===g.con||view==="cat:"+g.cat||(view==="retro"&&!isApp(g)))&&g.name.toLowerCase().includes(q));
+ const cmp={name:(a,b)=>a.name.localeCompare(b.name),added:(a,b)=>b.added-a.added,last:(a,b)=>(b.last||0)-(a.last||0),time:(a,b)=>(b.time||0)-(a.time||0)}[so];
+ l.sort(cmp);
+ $("#ttl").textContent=view==="all"?"Bibliothèque":view==="fav"?"Favoris":view==="recent"?"Joués récemment":view==="retro"?"Émulateur rétro":CON[view]?CON[view][0]:view.slice(4);
+ $("#grid").innerHTML=l.length?l.map(g=>{const c=CON[g.con],h=hue(g.name);
+  return `<div class="card" data-id="${g.id}" tabindex="0" role="button" aria-label="Lancer ${esc(g.name)}">
+  <div class="cv" style="${cvs(g,h)}">${CU[g.id]?"":`<span class="ini2">${esc(g.name.trim()[0]||"?").toUpperCase()}</span>`}${artImgs(g)}<span class="gl2"></span></div>
+  <span class="badge" style="border-left:3px solid ${c[2]}">${c[0]}</span>
+  <button class="fav ${g.fav?"on":""}" data-f="${g.id}" aria-label="Favori">${g.fav?"★":"☆"}</button>
+  <div class="ci"><b title="${esc(g.name)}">${esc(g.name)}</b><small>${fmtT(g.time||0)}</small></div></div>`}).join("")
+ :`<div class="empty"><h2>${games.length?"Aucun jeu ne correspond":"Votre bibliothèque est vide"}</h2><p>${games.length?"Modifiez la recherche ou le filtre.":"Cliquez sur « Importer des ROM » ou glissez vos fichiers ici. Ils restent sur votre ordinateur."}</p>${games.length?"":'<button class="btn play" onclick="$(\'#file\').click()">＋ Ajouter des jeux</button>'}</div>`;
+ $("#grid").querySelectorAll(".card").forEach((c,i)=>{c.style.animationDelay=Math.min(i,20)*35+"ms";
+  c.onclick=e=>{const f=e.target.closest(".fav");if(f){toggleFav(f.dataset.f);return}showDetail(c.dataset.id)};
+  c.ondblclick=()=>{dlg.close();play(c.dataset.id)};
+  c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c)showDetail(c.dataset.id)};
+  c.oncontextmenu=e=>{e.preventDefault();manage(c.dataset.id)};
+ });
+}
+async function toggleFav(id){const g=games.find(x=>x.id===id);g.fav=!g.fav;await save(g);render();toast(g.fav?"Ajouté aux favoris":"Retiré des favoris")}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3000)}
+function renderHero(){const h=$("#hero");
+ const g=games.filter(x=>x.last).sort((a,b)=>b.last-a.last)[0];
+ if(view!=="all"||$("#q").value||!g){h.innerHTML="";return}
+ const c=CON[g.con];
+ h.innerHTML=`<div class="hero" style="background:${BU[g.id]?`url('${BU[g.id]}'),`:arts(g)?`url('${arts(g).snap[0]}'),`:""}linear-gradient(100deg,hsl(${hue(g.name)} 45% 30%),${c[2]}66 60%,var(--bg2))"><div><small>Continuer à jouer</small><h2>${esc(g.name)}</h2><p>${c[0]}, ${fmtT(g.time||0).toLowerCase()}</p></div><button class="btn play" id="hp">▶ JOUER</button></div>`;
+ $("#hp").onclick=()=>play(g.id)}
+function showDetail(id){const g=games.find(x=>x.id===id),c=CON[g.con];
+ openDlg(`<div class="det"><div class="cv" style="${cvs(g,0)}">${CU[g.id]?"":esc(g.name.trim()[0]||"?").toUpperCase()}${artImgs(g)}</div>
+ <div><h2>${esc(g.name)}</h2><p class="mu">${c[0]}${g.cat?", "+esc(g.cat):""}</p>${g.desc?`<p>${esc(g.desc)}</p>`:""}
+ <p>Temps de jeu : <b>${fmtT(g.time||0)}</b><br>Dernière session : <b>${g.last?new Date(g.last).toLocaleDateString("fr-FR"):"jamais"}</b><br>Ajouté le : <b>${new Date(g.added).toLocaleDateString("fr-FR")}</b></p>
+ <div class="row"><button class="btn play" id="dp">▶ JOUER</button><button class="btn g" id="df">${g.fav?"★ Retirer des favoris":"☆ Ajouter aux favoris"}</button></div>
+ <div class="row"><button class="btn g" id="dm">Modifier ou supprimer</button><button class="btn g" id="dcv">Jaquette…</button><button class="btn g" id="dim">Images…</button><input type="file" id="cvf" accept="image/*" hidden><button class="btn g" id="dc">Fermer</button></div></div></div>`);
+ $("#dp").onclick=()=>{dlg.close();play(id)};
+ $("#df").onclick=async()=>{await toggleFav(id);showDetail(id)};
+ $("#dm").onclick=()=>manage(id);$("#dc").onclick=()=>dlg.close();
+ $("#dcv").onclick=()=>$("#cvf").click();$("#dim").onclick=()=>imgDlg(id);
+ $("#cvf").onchange=async e=>{const f=e.target.files[0];if(f){try{await setCover(id,f);render();showDetail(id)}catch(x){alert("Jaquette non enregistrée : "+(x.message||x))}}}}
+async function setCover(id,f){const g=games.find(x=>x.id===id);
+ const bm=await createImageBitmap(f),k=Math.min(1,400/bm.width),c=document.createElement("canvas");
+ c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+ g.cover=b;await save(g);if(CU[id])URL.revokeObjectURL(CU[id]);CU[id]=URL.createObjectURL(b);updateStorage()}
+
+/* ---------- Stockage, sauvegarde ---------- */
+const mb=n=>n>=1e9?(n/1e9).toFixed(2)+" Go":(n/1e6).toFixed(1)+" Mo";
+const setBoot=()=>idb("kv","readwrite",s=>s.put({n:games.length,t:Date.now()},"boot"));
+async function storInfo(){
+ const own=games.reduce((a,g)=>a+(g.size||0),0);let e={},p=false;
+ try{e=await navigator.storage.estimate();p=await navigator.storage.persisted()}catch(x){}
+ const lb=await idb("kv","readonly",s=>s.get("lastBackup"));
+ return `Bibliothèque : <b>${games.length} jeu(x), ${mb(own)}</b> de ROM.<br>Utilisé par RetroHub dans Chrome : <b>${mb(e.usage||0)}</b>${e.quota?" sur "+mb(e.quota)+" disponibles":""}.<br>Stockage persistant : <b>${p?"accordé":"non accordé (Chrome pourrait le nettoyer en cas de manque d'espace)"}</b>.<br>Dernière exportation : <b>${lb?new Date(lb).toLocaleString("fr-FR"):"jamais"}</b>.`}
+async function updateStorage(skip){let u=0;try{u=(await navigator.storage.estimate()).usage||0}catch(x){}
+ $("#stor").innerHTML=`Stockage local<br><b>${mb(u)}</b> utilisés<br>${games.length} jeu(x)`;if(!skip)setBoot()}
+async function verify(){
+ const keys=new Set(await idb("roms","readonly",s=>s.getAllKeys())),bad=[];
+ for(const g of games){if(isApp(g)&&!g.size)continue;if(!keys.has(g.id)){bad.push(g.name);continue}
+  if(g.size){const r=await idb("roms","readonly",s=>s.get(g.id));if(!r||r.size!==g.size)bad.push(g.name)}}
+ return bad.length?"Problème sur "+bad.length+" jeu(x) : "+bad.slice(0,5).join(", "):"Tous les jeux sont présents et intacts ("+games.length+")."}
+async function exportLib(){
+ let w=null;const parts=[],nm="RetroHub-bibliotheque-"+new Date().toISOString().slice(0,10)+".retrohub";
+ try{if(window.showSaveFilePicker){const fh=await showSaveFilePicker({suggestedName:nm,types:[{description:"Bibliothèque RetroHub",accept:{"application/octet-stream":[".retrohub"]}}]});w=await fh.createWritable()}}
+ catch(e){if(e.name==="AbortError")return}
+ const out=async x=>{if(w)await w.write(x);else parts.push(x)};
+ const rec=async(m,...bl)=>{const j=new TextEncoder().encode(JSON.stringify(m)),l=new Uint8Array(4);new DataView(l.buffer).setUint32(0,j.length);await out(l);await out(j);for(const b of bl)if(b)await out(b)};
+ try{
+  toast("Exportation en cours…");
+  await out(new TextEncoder().encode("RHUBv001"));
+  for(const g of games){const rom=await idb("roms","readonly",s=>s.get(g.id));if(!rom&&!isApp(g))continue;
+   const m={...g};delete m.cover;delete m.bg;
+   await rec({k:"game",g:m,rs:rom?rom.size:0,cs:g.cover?g.cover.size:0,ct:g.cover?g.cover.type:"",bs:g.bg?g.bg.size:0,bt:g.bg?g.bg.type:""},rom,g.cover,g.bg)}
+  const bios=await idb("roms","readonly",s=>s.get("bios-psx"));if(bios)await rec({k:"bios",rs:bios.size},bios);
+  await rec({k:"kv",key:"settings",v:S});await rec({k:"end"});
+  if(w)await w.close();else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(parts));a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  await idb("kv","readwrite",s=>s.put(Date.now(),"lastBackup"));toast("Bibliothèque exportée");
+ }catch(e){try{if(w)await w.abort()}catch(x){}alert("Exportation échouée : "+(e.message||e))}
+}
+async function restoreLib(f){
+ const rd=async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+ let add=0,skip=0;
+ try{
+  if(new TextDecoder().decode(await rd(0,8))!=="RHUBv001")throw new Error("fichier non reconnu");
+  let pos=8;const have=new Set(games.map(g=>g.id));
+  while(pos<f.size){
+   const L=new DataView((await rd(pos,pos+4)).buffer).getUint32(0);pos+=4;
+   const m=JSON.parse(new TextDecoder().decode(await rd(pos,pos+L)));pos+=L;
+   if(m.k==="end")break;
+   if(m.k==="game"){
+    const rb=f.slice(pos,pos+m.rs);pos+=m.rs;const cb=m.cs?f.slice(pos,pos+m.cs,m.ct):null;pos+=m.cs||0;const bb=m.bs?f.slice(pos,pos+m.bs,m.bt):null;pos+=m.bs||0;
+    if(have.has(m.g.id)){skip++;continue}
+    if(m.rs){const buf=await rb.arrayBuffer();await idb("roms","readwrite",s=>s.put(new Blob([buf]),m.g.id))}
+    const g=m.g;if(cb){g.cover=new Blob([await cb.arrayBuffer()],{type:m.ct});CU[g.id]=URL.createObjectURL(g.cover)}if(bb){g.bg=new Blob([await bb.arrayBuffer()],{type:m.bt});BU[g.id]=URL.createObjectURL(g.bg)}
+    await save(g);games.push(g);add++;
+   }else if(m.k==="bios"){const buf=await f.slice(pos,pos+m.rs).arrayBuffer();pos+=m.rs;
+    if(!await idb("roms","readonly",s=>s.get("bios-psx")))await idb("roms","readwrite",s=>s.put(new Blob([buf]),"bios-psx"))
+   }else if(m.k==="kv"&&m.key==="settings"){S={...S,...m.v};await idb("kv","readwrite",s=>s.put(S,"settings"));applySettings()}
+  }
+  toast(add+" jeu(x) restauré(s), "+skip+" déjà présent(s). Rien n'a été supprimé.");
+ }catch(e){alert((e&&e.name==="QuotaExceededError"?"Espace de stockage insuffisant. ":"Restauration interrompue : ")+(e.message||"")+"\n"+add+" jeu(x) déjà restauré(s).")}
+ render();updateStorage();
+}
+
+/* ---------- Dialogues ---------- */
+const dlg=$("#dlg");
+function openDlg(html){dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function askConsole(name){return new Promise(ok=>{
+ const pre=CON[view]?view:"nes";
+ openDlg(`<h2>Quelle console ?</h2><p>Impossible de deviner la console de <b>${esc(name)}</b>.</p>
+ <div class="row"><select id="cs" style="flex:1">${Object.keys(CON).filter(k=>k!=="app"&&k!=="h5").map(k=>`<option value="${k}" ${k===pre?"selected":""}>${CON[k][0]}</option>`).join("")}</select></div>
+ <div class="row"><button class="btn" id="o">Valider</button><button class="btn g" id="c">Ignorer ce fichier</button></div>`);
+ $("#o").onclick=()=>{const v=$("#cs").value;dlg.close();ok(v)};$("#c").onclick=()=>{dlg.close();ok(null)};
+ dlg.oncancel=()=>ok(null);
+})}
+function manage(id){const g=games.find(x=>x.id===id);if(isApp(g))return editApp(id);
+ openDlg(`<h2>${esc(g.name)}</h2>
+ <div class="row"><label>Nom</label><input type="text" id="nm" value="${esc(g.name)}"></div>
+ <div class="row"><label>Catégorie</label><input type="text" id="ct" list="cl" value="${esc(g.cat||"")}" placeholder="ex. RPG, Enfants, À finir"><datalist id="cl">${[...new Set(games.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+ <div class="row"><label>Console</label><select id="cs">${Object.keys(CON).filter(k=>k!=="app"&&k!=="h5").map(k=>`<option value="${k}" ${k===g.con?"selected":""}>${CON[k][0]}</option>`).join("")}</select></div>
+ <div class="row"><button class="btn" id="o">Enregistrer</button><button class="btn g" id="d">Supprimer de la bibliothèque</button><button class="btn g" id="c">Fermer</button></div>`);
+ $("#o").onclick=async()=>{g.name=$("#nm").value||g.name;g.con=$("#cs").value;g.cat=$("#ct").value.trim();await save(g);dlg.close();render()};
+ $("#d").onclick=async()=>{if(!confirm("Supprimer « "+g.name+" » ?\n\nLa ROM sera effacée définitivement de la base du navigateur. Pensez à exporter votre bibliothèque avant."))return;await idb("games","readwrite",s=>s.delete(id));await idb("roms","readwrite",s=>s.delete(id));games=games.filter(x=>x!==g);delete CU[id];delete BU[id];dlg.close();render();updateStorage();toast("Jeu supprimé")};
+ $("#c").onclick=()=>dlg.close();
+}
+
+/* ---------- Import ---------- */
+async function importFiles(files){
+ let n=0;
+ for(const f of files){
+  const ext=(f.name.split(".").pop()||"").toLowerCase();
+  let con=guess(f.name);
+  if(!con||AMB.includes(ext)){con=guess(f.name)&&!AMB.includes(ext)?guess(f.name):await askConsole(f.name)}
+  if(!con)continue;
+  if(con==="psx"&&f.size>5e7&&/\.(iso|img|bin)$/i.test(f.name))con=await sniff(f);
+  const id=crypto.randomUUID();
+  const name=f.name.replace(/\.[^.]+$/,"").replace(/\s*[\[(][^\])]*[\])]/g,"").replace(/[_]+/g," ").trim()||f.name;
+  const g={id,name,con,file:f.name,size:f.size,added:Date.now(),fav:false,time:0,plays:0,cat:""};
+  try{
+   await idb("roms","readwrite",s=>s.put(f,id));
+   const chk=await idb("roms","readonly",s=>s.get(id));
+   if(!chk||chk.size!==f.size)throw new Error("la copie n'a pas pu être vérifiée");
+   await save(g);games.push(g);n++;autoCover(g);
+  }catch(err){
+   await idb("roms","readwrite",s=>s.delete(id)).catch(()=>{});
+   const q=err&&err.name==="QuotaExceededError";
+   alert(q?"Espace de stockage insuffisant pour « "+f.name+" ». Libérez de l'espace disque ou exportez puis supprimez des jeux. Rien n'a été supprimé automatiquement.":"Échec de l'enregistrement de « "+f.name+" » : "+(err.message||err));
+   if(q)break}
+ }
+ render();updateStorage();toast(n?n+(n>1?" jeux ajoutés":" jeu ajouté")+" à la bibliothèque":"Aucun jeu ajouté");return n;
+}
+$("#imp").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)await importFiles(fs)};
+let dc=0;
+addEventListener("dragenter",e=>{e.preventDefault();dc++;$("#drop").style.display="grid"});
+addEventListener("dragleave",()=>{if(--dc<=0)$("#drop").style.display="none"});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",async e=>{e.preventDefault();dc=0;$("#drop").style.display="none";if(e.dataTransfer.files.length)await importFiles([...e.dataTransfer.files])});
+
+/* ---------- Lecteur ---------- */
+const FRAME=`<!doctype html><html><body style="margin:0;background:#000;overflow:hidden"><div style="width:100vw;height:100vh"><div id="game"></div></div><script>
+addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="go")return;
+window.EJS_player="#game";window.EJS_core=d.core;window.EJS_gameName=d.name;window.EJS_pathtodata=d.path;
+window.EJS_gameUrl=URL.createObjectURL(d.rom);window.EJS_startOnLoaded=true;window.EJS_volume=d.vol;window.EJS_color=d.color;
+if(d.bios)window.EJS_biosUrl=URL.createObjectURL(d.bios);
+window.EJS_onGameStart=function(){parent.postMessage({t:"started"},"*")};
+var s=document.createElement("script");s.src=d.path+"loader.js";
+s.onerror=function(){parent.postMessage({t:"err"},"*")};document.body.appendChild(s)});
+var hold=0;setInterval(function(){var ps=[],on=false;try{ps=navigator.getGamepads?navigator.getGamepads():[]}catch(x){return}for(var i=0;i<ps.length;i++){var p=ps[i];if(p&&p.buttons[8]&&p.buttons[8].pressed&&p.buttons[9]&&p.buttons[9].pressed)on=true}hold=on?hold+1:0;if(hold==15)parent.postMessage({t:"quit"},"*")},100);
+addEventListener("keydown",function(e){if(e.key==="F9")parent.postMessage({t:"quit"},"*")});
+<\/script></body></html>`;
+async function sniff(f){const b=new Uint8Array(await f.slice(0,262144).arrayBuffer()),d=new DataView(b.buffer);
+ if(b.length>32&&(d.getUint32(0x1C)===0xC2339F3D||d.getUint32(0x18)===0x5D1C9EA3))return"big";
+ if(new TextDecoder("latin1").decode(b).includes("PSP_GAME"))return"psp";
+ return f.size>8e8?"big":"psx"}
+function engErr(g){openDlg(`<h2>Le moteur n'a pas pu lancer ce jeu</h2>
+ <p><b>${esc(g.name)}</b>${g.size?" ("+mb(g.size)+")":""} : l'émulateur a renvoyé une erreur. Causes fréquentes :</p>
+ <div class="lim"><ul><li>Le jeu est d'une console non prise en charge (PS2, GameCube, Wii, Xbox…).</li><li>Le fichier est trop lourd pour la mémoire du navigateur (limite d'environ 2 Go).</li><li>PSP ou Nintendo DS bloqués quand la page est ouverte depuis un fichier local.</li><li>Mauvaise console choisie pour ce fichier.</li></ul></div>
+ <div class="row">${g.temp?"":'<button class="btn" id="e1">Choisir la console…</button>'}<button class="btn g" id="e2">Fermer</button></div>`);
+ if(!g.temp)$("#e1").onclick=()=>manage(g.id);$("#e2").onclick=()=>dlg.close()}
+const LIM={psx:8e8,psp:1.9e9,nds:6e8,n64:7e7,gba:4e7};
+async function sysOf(r){try{const d=new DataView(await r.slice(0,64).arrayBuffer());if(d.getUint32(0x1C)===0xC2339F3D)return"GameCube";if(d.getUint32(0x18)===0x5D1C9EA3)return"Wii"}catch(x){}return"PS2 ou Xbox"}
+async function tooBig(g,rom,ov){const big=g.con==="big",sz=mb(rom.size),can=g.con==="psx"&&rom.size<=1.9e9,sys=big?await sysOf(rom):"",emu=sys==="PS2 ou Xbox"?"PCSX2 (PS2) ou Xemu (Xbox)":"Dolphin";
+ openDlg(big?`<h2>Disque ${esc(sys)} : impossible à lancer ici</h2>
+ <p><b>${esc(g.name)}</b> (${sz}) est un disque <b>${esc(sys)}</b>. Aucun émulateur de cette console ne fonctionne dans un navigateur, donc RetroHub ne pourra pas le lancer, quelle que soit la méthode d'import.</p>
+ <div class="lim">Pour y jouer, utilisez <b>${emu}</b> sur votre ordinateur. Vous pouvez aussi supprimer ce fichier de RetroHub pour libérer ${sz}.</div>
+ <div class="row">${ov?"":'<button class="btn" id="t3">Modifier ou supprimer…</button>'}<button class="btn g" id="t4">Fermer</button></div>`
+ :`<h2>Fichier trop lourd pour cette console</h2>
+ <p><b>${esc(g.name)}</b> fait <b>${sz}</b> : c'est trop pour ${CON[g.con][0]}, le fichier est probablement d'une autre console. Le lancer enverrait sur le menu principal de l'émulateur, sans jeu.</p>
+ <div class="row">${can?'<button class="btn play" id="t1">Passer en PSP et lancer</button>':""}<button class="btn g" id="t2">Lancer quand même</button>${ov?"":'<button class="btn g" id="t3">Choisir la console…</button>'}<button class="btn g" id="t4">Fermer</button></div>`);
+ if($("#t1"))$("#t1").onclick=async()=>{g.con="psp";await save(g);dlg.close();render();play(g.id,ov,true)};
+ if($("#t2"))$("#t2").onclick=()=>{dlg.close();play(g.id,ov,true)};
+ if($("#t3"))$("#t3").onclick=()=>manage(g.id);$("#t4").onclick=()=>dlg.close()}
+let cur=null,t0=0,timer=null,errT=0;
+async function play(id,ov,force){
+ const g=ov?ov.g:games.find(x=>x.id===id);if(!g)return;if(isApp(g))return playApp(g);
+ const rom=ov?ov.rom:await idb("roms","readonly",s=>s.get(id));
+ if(!rom){alert("Fichier ROM introuvable dans la base locale.");return}
+ if(!force&&(g.con==="big"||LIM[g.con]&&rom.size>LIM[g.con]))return tooBig(g,rom,ov);
+ let bios=null;if(CON[g.con][1]==="psx")bios=await idb("roms","readonly",s=>s.get("bios-psx"));
+ cur=g;t0=Date.now();
+ $("#pt").textContent=g.name;$("#st").textContent="— chargement du moteur…";
+ $("#ov").hidden=false;
+ const fr=$("#fr");
+ fr.onload=()=>{if(!fr.srcdoc)return;
+  fr.contentWindow.postMessage({t:"go",core:CON[g.con][1],name:g.name,path:S.cdn,rom:new File([rom],g.file),bios,vol:S.vol,color:S.accent},"*")};
+ fr.removeAttribute("sandbox");fr.srcdoc=FRAME;
+ clearInterval(errT);errT=setInterval(()=>{try{const t=fr.contentDocument&&fr.contentDocument.body?fr.contentDocument.body.innerText:"";if(t.includes("Error for site owner")){clearInterval(errT);const gg=cur;stop().then(()=>gg&&engErr(gg))}}catch(x){}},1500);
+ clearTimeout(timer);
+ timer=setTimeout(()=>{if($("#st").textContent.includes("chargement"))$("#st").textContent="— toujours en chargement : un gros jeu peut prendre plusieurs minutes. Si le menu principal de l'émulateur s'affiche sans jeu, quittez et changez la console (Modifier) ou vérifiez Internet"},30000);
+ g.last=Date.now();g.plays=(g.plays||0)+1;await save(g);
+ if(S.autoFs)goFs();
+}
+async function stop(){
+ if(!cur)return;clearTimeout(timer);clearInterval(errT);
+ cur.time=(cur.time||0)+Math.round((Date.now()-t0)/1000);await save(cur);cur=null;if(appBlob){URL.revokeObjectURL(appBlob);appBlob=null}$("#tabbtn").hidden=$("#vpbtn").hidden=$("#vpad").hidden=true;
+ const fr=$("#fr");fr.onload=null;fr.removeAttribute("srcdoc");fr.src="about:blank";
+ $("#ov").hidden=true;if(document.fullscreenElement)document.exitFullscreen();render();
+}
+function goFs(){const o=$("#ov");if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+ (o.requestFullscreen?o.requestFullscreen():Promise.reject()).then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(x){}}).catch(()=>toast("Plein écran indisponible ici. Sur iPhone, ajoutez RetroHub à l'écran d'accueil."))}
+$("#back").onclick=stop;$("#fs").onclick=goFs;
+addEventListener("message",e=>{
+ if(!e.data)return;
+ if(e.data.t==="started")$("#st").textContent="— en cours (quitter : Select+Start maintenus 1,5 s, ou F9)";
+ if(e.data.t==="quit")stop();
+ if(e.data.t==="err")$("#st").textContent="— moteur injoignable : connexion Internet requise (voir Paramètres)";
+});
+addEventListener("keydown",e=>{if(e.key==="/"&&$("#ov").hidden&&!dlg.open&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#q").focus()}if(e.key==="F11"&&!$("#ov").hidden){e.preventDefault();goFs()}});
+
+/* ---------- Paramètres ---------- */
+$("#set").onclick=()=>{
+ openDlg(`<h2>Paramètres</h2>
+ <div class="row"><label>Thème</label><div id="thm" class="thm">${Object.entries(THEMES).map(([k,t])=>`<button data-k="${k}" class="${(S.theme||"steam")===k?"on":""}" title="${t.n}" style="--c1:${t.ac};--c2:${t.bg2}"><i></i><span>${t.n}</span></button>`).join("")}</div></div>
+ <div class="row"><label>Couleur d'accent</label><input type="color" id="s1" value="${S.accent}"></div>
+ <div class="row"><label>Taille des jaquettes</label><input type="range" id="s2" min="110" max="260" value="${S.size}"></div>
+ <div class="row"><label>Volume initial</label><input type="range" id="s3" min="0" max="1" step="0.05" value="${S.vol}"></div>
+ <div class="row"><label>Sons de l'interface</label><input type="checkbox" id="s7" ${S.sfx!==false?"checked":""}></div>
+ <div class="row"><label>Plein écran auto</label><input type="checkbox" id="s4" ${S.autoFs?"checked":""}></div>
+ <div class="row"><label>Interface</label><select id="s6"><option value="deck" ${S.ui!=="classic"?"selected":""}>SteamOS (manette)</option><option value="classic" ${S.ui==="classic"?"selected":""}>Bureau classique</option></select></div>
+ <div class="row"><label>Source du moteur</label><input type="text" id="s5" value="${esc(S.cdn)}"></div>
+ <div class="row"><label>BIOS PlayStation</label><button class="btn g" id="bi">Importer mon BIOS…</button><input type="file" id="bf" hidden></div>
+ <div class="row"><button class="btn" id="pi">Installer RetroHub</button><button class="btn g" id="ps">Télécharger sw.js</button></div>
+ <div class="lim" id="pinfo"></div>
+ <div class="lim" id="sinfo">Calcul de l'espace…</div>
+ <div class="row"><button class="btn" id="ex">Exporter la bibliothèque</button><button class="btn g" id="rs">Restaurer…</button><input type="file" id="rf" hidden></div>
+ <div class="row"><button class="btn" id="sx">Exporter mes sauvegardes</button><button class="btn g" id="sr">Importer des sauvegardes…</button><input type="file" id="sf" hidden></div>
+ <div class="mu" style="font-size:12.5px">Pour jouer sur un autre appareil : exportez la bibliothèque et les sauvegardes, copiez les deux fichiers (clé USB, Drive…), puis restaurez-les là-bas, dans cet ordre.</div>
+ <div class="row"><button class="btn g" id="vf">Vérifier l'intégrité</button><span id="vr" class="mu"></span></div>
+ <div class="lim"><b>Limites à connaître</b><ul>
+ <li>Les émulateurs (EmulatorJS) sont téléchargés depuis Internet à chaque lancement : connexion requise, sauf si vous renseignez une copie locale ci-dessus.</li>
+ <li>Ouvert en <code>file://</code>, Chrome peut bloquer des fonctions : threads WebAssembly (certains jeux N64, DS et PS1 plus lents), sauvegardes internes de l'émulateur parfois non conservées.</li>
+ <li>Votre bibliothèque est copiée dans IndexedDB, pour l'origine file:// de ce profil Chrome. Elle disparaît si vous effacez les données de navigation, changez de profil ou utilisez la navigation privée. Exportez-la régulièrement.</li>
+ <li>PlayStation : préférez .chd, .pbp, .iso ou un .zip. Un .cue seul ne suffit pas. Le BIOS améliore la compatibilité ; fournissez le vôtre.</li>
+ <li>Aucune ROM ni BIOS n'est inclus. Utilisez uniquement des jeux que vous possédez légalement.</li></ul></div>
+ <div class="row"><button class="btn" id="ok">Enregistrer</button><button class="btn g" id="wipe">Tout effacer</button><button class="btn g" id="cl">Fermer</button></div>`);
+ $("#bi").onclick=()=>$("#bf").click();
+ storInfo().then(t=>{const e=$("#sinfo");if(e)e.innerHTML=t});
+ $("#ex").onclick=exportLib;$("#rs").onclick=()=>$("#rf").click();$("#sx").onclick=exportSaves;$("#sr").onclick=()=>$("#sf").click();$("#sf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importSaves(f)};
+ $("#rf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)restoreLib(f)};
+ $("#vf").onclick=async()=>{$("#vr").textContent="Vérification…";$("#vr").textContent=await verify()};
+ $("#pi").onclick=async()=>{if(!deferred)return toast("Installation directe indisponible : lisez l'explication ci-dessous.");deferred.prompt();await deferred.userChoice;deferred=null};
+ $("#ps").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([SWJS],{type:"text/javascript"}));a.download="sw.js";a.click()};
+ $("#pinfo").innerHTML=location.protocol==="file:"?"<b>Installation (PWA)</b> : ouvert depuis un fichier local (file://), Chrome n'autorise ni l'installation ni le mode hors ligne. Pour installer RetroHub sur PC, tablette ou smartphone : déposez <b>RetroHub.html</b> et <b>sw.js</b> (bouton ci-dessus) sur un hébergement statique HTTPS gratuit (GitHub Pages, Netlify Drop…), ouvrez l'adresse, puis choisissez « Installer ». La copie hébergée a sa propre bibliothèque : utilisez Exporter puis Restaurer pour y transférer vos jeux.":"<b>Installation (PWA)</b> : "+(deferred?"cliquez sur « Installer RetroHub ».":"utilisez le menu du navigateur (« Installer l'application » ou « Ajouter à l'écran d'accueil » ; sur iPhone : Partager puis « Sur l'écran d'accueil »).");
+ $("#bf").onchange=async e=>{const f=e.target.files[0];if(f){const buf=await f.arrayBuffer();await idb("roms","readwrite",s=>s.put(new Blob([buf]),"bios-psx"));$("#bi").textContent="BIOS enregistré ✓"}};
+ $("#ok").onclick=async()=>{S={...S,accent:$("#s1").value,size:+$("#s2").value,vol:+$("#s3").value,autoFs:$("#s4").checked,sfx:$("#s7").checked,ui:$("#s6").value,cdn:($("#s5").value.trim().replace(/\/?$/,"/"))};
+  await idb("kv","readwrite",s=>s.put(S,"settings"));applySettings();dlg.close()};
+ document.querySelectorAll("#thm button").forEach(b=>b.onclick=async()=>{const t=THEMES[b.dataset.k];S.theme=b.dataset.k;S.accent=t.ac;$("#s1").value=t.ac;await idb("kv","readwrite",s=>s.put(S,"settings"));applySettings();document.querySelectorAll("#thm button").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#wipe").onclick=async()=>{if(!confirm("Supprimer TOUTE la bibliothèque et les réglages ? Cette action est irréversible. Exportez-la d'abord."))return;if(prompt("Tapez SUPPRIMER pour confirmer")!=="SUPPRIMER")return;
+  for(const st of["games","roms","kv"])await idb(st,"readwrite",s=>s.clear());games=[];dlg.close();render();updateStorage()};
+ $("#cl").onclick=()=>dlg.close();
+};
+
+/* ---------- Applications, HTML5, PWA ---------- */
+let appBlob=null,deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+const SWJS=['const C="retrohub-v1";','self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./"])))});','self.addEventListener("activate",e=>e.waitUntil(clients.claim()));','self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const k=r.clone();caches.open(C).then(c=>c.put(e.request,k));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./"))))});'].join("\n");
+function pwaSetup(){
+ const mk=n=>{const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");x.fillStyle="#0b1118";x.fillRect(0,0,n,n);x.fillStyle="#1a9fff";x.font="800 "+Math.round(n*.4)+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("RH",n/2,n/2);return c.toDataURL("image/png")};
+ const i192=mk(192),i512=mk(512);
+ const a=document.createElement("link");a.rel="apple-touch-icon";a.href=i192;document.head.appendChild(a);
+ if(!location.protocol.startsWith("http"))return;
+ const man={name:"RetroHub Ultimate",short_name:"RetroHub",lang:"fr",start_url:location.href.split("#")[0],scope:location.href.split("#")[0].replace(/[^/]*$/,""),display:"standalone",background_color:"#0b1118",theme_color:"#0b1118",icons:[{src:i192,sizes:"192x192",type:"image/png"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+ const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));document.head.appendChild(l);
+ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+function addApp(){
+ openDlg(`<h2>Ajouter une application ou un jeu HTML5</h2>
+ <div class="row"><label>Type</label><select id="at"><option value="app">Application web</option><option value="h5">Jeu HTML5</option></select></div>
+ <div class="row"><label>Nom</label><input type="text" id="an"></div>
+ <div class="row"><label>Description</label><input type="text" id="ad"></div>
+ <div class="row"><label>Adresse (URL)</label><input type="text" id="au" placeholder="https://…"></div>
+ <div class="row"><label>ou fichier HTML</label><input type="file" id="af" accept=".html,.htm"></div>
+ <div class="row"><label>Catégorie</label><input type="text" id="acat" placeholder="ex. Puzzle, Outils"></div>
+ <div class="row"><label>Lancement</label><select id="am"><option value="tab">Nouvel onglet (marche avec tous les sites)</option><option value="frame">Dans RetroHub</option></select></div>
+ <div class="row"><label>Icône</label><input type="file" id="ai" accept="image/*"></div>
+ <div class="lim">Beaucoup de sites interdisent l'affichage dans un autre site : choisissez alors « Nouvel onglet ». Un fichier HTML importé s'exécute toujours dans RetroHub (jeu en un seul fichier, sans dossier de ressources).</div>
+ <div class="row"><button class="btn" id="ao">Ajouter</button><button class="btn g" id="acx">Annuler</button></div>`);
+ $("#acx").onclick=()=>dlg.close();
+ $("#ao").onclick=async()=>{
+  const url=$("#au").value.trim(),file=$("#af").files[0];
+  if(!url&&!file)return alert("Indiquez une adresse ou choisissez un fichier HTML.");
+  if(url&&!/^https?:\/\//i.test(url))return alert("L'adresse doit commencer par http:// ou https://");
+  const name=$("#an").value.trim()||(file?file.name.replace(/\.[^.]+$/,""):url.replace(/^https?:\/\//i,"").split("/")[0]);
+  const id=crypto.randomUUID(),g={id,name,con:$("#at").value,desc:$("#ad").value.trim(),url:file?"":url,mode:file?"frame":$("#am").value,cat:$("#acat").value.trim(),added:Date.now(),fav:false,time:0,plays:0,size:file?file.size:0};
+  try{
+   if(file){const buf=await file.arrayBuffer();await idb("roms","readwrite",s=>s.put(new Blob([buf],{type:"text/html"}),id))}
+   await save(g);games.push(g);
+   const ic=$("#ai").files[0];if(ic)await setCover(id,ic).catch(()=>{});
+  }catch(e){await idb("roms","readwrite",s=>s.delete(id)).catch(()=>{});alert(e&&e.name==="QuotaExceededError"?"Espace de stockage insuffisant.":"Échec de l'ajout : "+(e.message||e));return}
+  dlg.close();render();updateStorage();toast("Ajouté : "+name)};
+}
+function editApp(id){const g=games.find(x=>x.id===id);
+ openDlg(`<h2>${esc(g.name)}</h2>
+ <div class="row"><label>Nom</label><input type="text" id="en" value="${esc(g.name)}"></div>
+ <div class="row"><label>Description</label><input type="text" id="ed" value="${esc(g.desc||"")}"></div>
+ ${g.size?"":`<div class="row"><label>Adresse (URL)</label><input type="text" id="eu" value="${esc(g.url||"")}"></div>`}
+ <div class="row"><label>Catégorie</label><input type="text" id="ec" value="${esc(g.cat||"")}"></div>
+ ${g.size?"":`<div class="row"><label>Lancement</label><select id="em"><option value="tab" ${g.mode==="tab"?"selected":""}>Nouvel onglet</option><option value="frame" ${g.mode!=="tab"?"selected":""}>Dans RetroHub</option></select></div>`}
+ <div class="row"><label>Nouvelle icône</label><input type="file" id="ei" accept="image/*"></div>
+ <div class="row"><button class="btn" id="eo">Enregistrer</button><button class="btn g" id="edl">Supprimer</button><button class="btn g" id="ex2">Fermer</button></div>`);
+ $("#ex2").onclick=()=>dlg.close();
+ $("#edl").onclick=()=>delGame(g);
+ $("#eo").onclick=async()=>{g.name=$("#en").value.trim()||g.name;g.desc=$("#ed").value.trim();g.cat=$("#ec").value.trim();
+  if($("#eu")){const u=$("#eu").value.trim();if(!/^https?:\/\//i.test(u))return alert("L'adresse doit commencer par http:// ou https://");g.url=u;g.mode=$("#em").value}
+  await save(g);const ic=$("#ei").files[0];if(ic)await setCover(id,ic).catch(()=>{});dlg.close();render()};
+}
+async function delGame(g){
+ if(!confirm("Supprimer « "+g.name+" » ?\n\nLes données de ce jeu seront effacées définitivement de la base du navigateur. Pensez à exporter votre bibliothèque avant."))return;
+ await idb("games","readwrite",s=>s.delete(g.id));await idb("roms","readwrite",s=>s.delete(g.id));
+ games=games.filter(x=>x!==g);delete CU[g.id];delete BU[g.id];dlg.close();render();updateStorage();toast("Supprimé")}
+const KEYJS='<script>addEventListener("message",function(e){var d=e.data;if(!d||d.rh!=="key")return;var v=new KeyboardEvent(d.type,{key:d.key,code:d.code,keyCode:d.kc,which:d.kc,bubbles:true,cancelable:true});(document.activeElement||document.body).dispatchEvent(v)});<\/script>';
+async function playApp(g){
+ g.last=Date.now();g.plays=(g.plays||0)+1;await save(g);
+ if(g.mode==="tab"&&g.url){window.open(g.url,"_blank","noopener");toast("Ouvert dans un nouvel onglet");render();return}
+ let src=g.url,inj=false;
+ if(!src){const rom=await idb("roms","readonly",s=>s.get(g.id));if(!rom){alert("Fichier introuvable dans la base locale.");return}
+  const html=await rom.text();
+  appBlob=src=URL.createObjectURL(new Blob([html.includes("</body>")?html.replace("</body>",()=>KEYJS+"</body>"):html+KEYJS],{type:"text/html"}));inj=true}
+ cur=g;t0=Date.now();$("#pt").textContent=g.name;$("#st").textContent="";$("#ov").hidden=false;
+ const fr=$("#fr");fr.onload=null;fr.removeAttribute("srcdoc");
+ fr.setAttribute("sandbox","allow-scripts allow-pointer-lock allow-forms allow-modals allow-popups"+(g.url?" allow-same-origin":""));
+ fr.src=src;
+ $("#tabbtn").hidden=!g.url;$("#tabbtn").onclick=()=>window.open(g.url,"_blank","noopener");
+ $("#vpbtn").hidden=!inj;$("#vpad").hidden=!(inj&&matchMedia("(pointer:coarse)").matches);
+ $("#vpbtn").onclick=()=>{$("#vpad").hidden=!$("#vpad").hidden};
+ if(S.autoFs)goFs();
+}
+const VK={u:["ArrowUp","ArrowUp",38],d:["ArrowDown","ArrowDown",40],l:["ArrowLeft","ArrowLeft",37],r:["ArrowRight","ArrowRight",39],a:[" ","Space",32],b:["x","KeyX",88],x:["z","KeyZ",90],s:["Enter","Enter",13]};
+document.querySelectorAll("#vpad [data-k]").forEach(b=>{const k=VK[b.dataset.k],snd=t=>{try{$("#fr").contentWindow.postMessage({rh:"key",type:t,key:k[0],code:k[1],kc:k[2]},"*")}catch(x){}};
+ b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}snd("keydown")});
+ ["pointerup","pointercancel"].forEach(t=>b.addEventListener(t,()=>snd("keyup")))});
+
+/* ---------- Interface SteamOS ---------- */
+let dkv="all",dkFocus=null;
+async function setUI(u){S.ui=u;await idb("kv","readwrite",s=>s.put(S,"settings"));applySettings()}
+let bgTok=0;
+function setBg(bg){const w=$("#dkbg"),d=document.createElement("div");d.className="bgl";d.style.background=bg||"#16202d";w.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add("on")));setTimeout(()=>{while(w.children.length>2)w.firstChild.remove()},900)}
+function setArt(u,pt){const a=$("#dkart");a.classList.remove("in","pt");void a.offsetWidth;a.style.backgroundImage=u?`url("${u}")`:"none";if(u){a.classList.add("in");if(pt)a.classList.add("pt")}}
+function dkInfo(g){
+ const i=$("#dkinfo");i.innerHTML=g?`<h1>${esc(g.name)}</h1><p>${CON[g.con][0]}${g.cat?", "+esc(g.cat):""}, ${fmtT(g.time||0).toLowerCase()}</p>`:"";
+ i.classList.remove("swap");void i.offsetWidth;i.classList.add("swap");
+ const t=++bgTok;if(!g){setArt(null);return setBg(null)}
+ const own=BU[g.id],cv=CU[g.id];
+ setBg(own?`url(${own}) center/cover`:cv?`url(${cv}) center/cover`:`linear-gradient(135deg,hsl(${hue(g.name)} 55% 35%),${CON[g.con][2]})`);
+ setArt(cv||own||null,!!cv);
+ if(!own)probe(g).then(u=>{if(t===bgTok&&u){setBg(`url("${u}") center/cover`);if(!cv)setArt(u,false)}})}
+function dkGo(el,instant){el.focus({preventScroll:true});el.scrollIntoView({block:"center",inline:"center",behavior:instant?"auto":"smooth"})}
+function renderDeck(){
+ if(!document.body.classList.contains("deck"))return;
+ const byN=(a,b)=>a.name.localeCompare(b.name),sh=[];
+ const pool=games.filter(g=>dkv==="all"||(dkv==="fav"&&g.fav)||(dkv==="retro"&&!isApp(g))||dkv===g.con);
+ if(dkv==="fav")sh.push(["Favoris",pool.sort(byN)]);
+ else{
+  const rec=pool.filter(g=>g.last).sort((a,b)=>b.last-a.last).slice(0,15);
+  if(rec.length)sh.push(["Joués récemment",rec]);
+  const fv=pool.filter(g=>g.fav).sort(byN);if(fv.length)sh.push(["Favoris",fv]);
+  for(const k in CON){const l=pool.filter(g=>g.con===k).sort(byN);if(l.length)sh.push([CON[k][0],l])}
+  for(const c of [...new Set(pool.map(g=>g.cat).filter(Boolean))].sort())sh.push(["Catégorie : "+c,pool.filter(g=>g.cat===c).sort(byN)]);
+ }
+ const tile=g=>`<button class="tile" data-id="${g.id}" style="${cvs(g,hue(g.name))}" aria-label="${esc(g.name)}">${CU[g.id]?"":`<span class="ini">${esc(g.name.trim()[0]||"?").toUpperCase()}</span>`}${artImgs(g)}${g.fav?"<em>★</em>":""}<i>${esc(g.name)}</i></button>`;
+ $("#dks").innerHTML=sh.length?sh.map(([t,l])=>`<h3>${esc(t)}</h3><div class="rw tr">${l.map(tile).join("")}</div>`).join(""):`<div class="dkempty"><h2>${games.length?"Rien à afficher ici":"Votre bibliothèque est vide"}</h2><p>${games.length?"Ajoutez des jeux ou des applications, ou mettez un jeu en favori (Y).":"Choisissez « ＋ ROM » ou « ＋ Application » pour commencer."}</p></div>`;
+ document.querySelectorAll("#dk [data-k]").forEach(b=>b.classList.toggle("on",b.dataset.k===dkv));document.querySelectorAll("#dks .tile").forEach((t,i)=>t.style.animationDelay=Math.min(i%12,11)*40+"ms");
+ const f=(dkFocus&&$("#dks").querySelector(`[data-id="${dkFocus}"]`))||$("#dks .tile");
+ if(f&&!dlg.open&&$("#ov").hidden)dkGo(f,true);else if(!f)dkInfo(null);
+}
+function dkRows(){return[...document.querySelectorAll("#dk .rw")].map(r=>[...r.querySelectorAll("button")]).filter(r=>r.length)}
+function cycleTab(d){const ks=["all","retro","app","h5","fav"];dkv=ks[(Math.max(0,ks.indexOf(dkv))+d+ks.length)%ks.length];renderDeck()}
+function dkMove(dx,dy){
+ const rows=dkRows(),a=document.activeElement,ri=rows.findIndex(r=>r.includes(a));
+ if(ri<0){if(rows[1]||rows[0])dkGo((rows[1]||rows[0])[0]);return}
+ if(dx){const n=rows[ri][rows[ri].indexOf(a)+dx];if(n)dkGo(n);return}
+ const nr=rows[ri+dy];if(!nr)return;const x=a.getBoundingClientRect().left;
+ dkGo(nr.reduce((b,e)=>Math.abs(e.getBoundingClientRect().left-x)<Math.abs(b.getBoundingClientRect().left-x)?e:b))}
+function dkAct(k){const a=document.activeElement,t=a&&a.closest&&a.closest(".tile");
+ if(k==="x"&&t)showDetail(t.dataset.id);
+ else if(k==="y"&&t)toggleFav(t.dataset.id);
+ else if(k==="b"&&dkv!=="all"){dkv="all";renderDeck()}}
+$("#dk").addEventListener("focusin",e=>{const t=e.target.closest&&e.target.closest(".tile");if(t){dkFocus=t.dataset.id;dkInfo(games.find(g=>g.id===dkFocus))}});
+$("#dks").addEventListener("click",e=>{const t=e.target.closest(".tile");if(t)play(t.dataset.id)});
+$("#dks").addEventListener("contextmenu",e=>{const t=e.target.closest(".tile");if(t){e.preventDefault();showDetail(t.dataset.id)}});
+document.querySelectorAll("#dk [data-k]").forEach(b=>b.onclick=()=>{dkv=b.dataset.k;renderDeck()});$("#dkapp").onclick=addApp;$("#apb").onclick=addApp;
+$("#dkimp").onclick=()=>$("#file").click();$("#dkset").onclick=()=>$("#set").click();
+$("#dkdesk").onclick=()=>setUI("classic");$("#gm").onclick=()=>setUI("deck");
+const clk=()=>{$("#clk").textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};clk();setInterval(clk,5000);
+function dlgNav(k){
+ const f=[...dlg.querySelectorAll("button,input,select")].filter(e=>e.type!=="hidden"&&!e.disabled&&e.offsetParent),i=f.indexOf(document.activeElement);
+ if(k==="d"||k==="r")(f[i+1]||f[0]).focus();else if(k==="u"||k==="l")(f[i-1]||f[f.length-1]).focus();
+ else if(k==="a"&&i>=0){const e=f[i];e.tagName==="BUTTON"?e.click():e.focus()}
+ else if(k==="b")dlg.close()}
+function gpPress(k){
+ if(!$("#ov").hidden)return;
+ if(dlg.open){dlgNav(k);return}
+ if(!document.body.classList.contains("deck"))return;
+ const m={l:()=>dkMove(-1,0),r:()=>dkMove(1,0),u:()=>dkMove(0,-1),d:()=>dkMove(0,1),a:()=>document.activeElement&&document.activeElement.click(),x:()=>dkAct("x"),y:()=>dkAct("y"),b:()=>dkAct("b"),m:()=>$("#dkset").click(),lb:()=>cycleTab(-1),rb:()=>cycleTab(1)};
+ if(m[k])m[k]()}
+const gps={};
+function gpLoop(){
+ let pads=[];
+ try{pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]}catch(x){toast("Manette indisponible ici : ouvrez RetroHub.html directement dans Chrome (onglet normal). Clavier et souris fonctionnent.");return}
+ for(const p of pads){const st=gps[p.index]||(gps[p.index]={}),b=i=>p.buttons[i]&&p.buttons[i].pressed,ax=p.axes[0]||0,ay=p.axes[1]||0;
+  const now={l:b(14)||ax<-.6,r:b(15)||ax>.6,u:b(12)||ay<-.6,d:b(13)||ay>.6,a:b(0),b:b(1),x:b(2),y:b(3),lb:b(4),rb:b(5),m:b(9)};
+  for(const k in now){const rp="lrud".includes(k);
+   if(now[k]){if(!st[k]){st[k]=Date.now()+(rp?350:1e13);gpPress(k)}else if(rp&&Date.now()>st[k]){st[k]=Date.now()+110;gpPress(k)}}else st[k]=0}}
+ requestAnimationFrame(gpLoop)}
+gpLoop();
+addEventListener("keydown",e=>{
+ if(!document.body.classList.contains("deck")||!$("#ov").hidden||dlg.open)return;
+ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(k){e.preventDefault();dkMove(k[0],k[1])}
+ else if(e.key==="x"||e.key==="X")dkAct("x");
+ else if(e.key==="y"||e.key==="Y"||e.key==="f"||e.key==="F")dkAct("y");
+ else if(e.key==="PageUp"){e.preventDefault();cycleTab(-1)}else if(e.key==="PageDown"){e.preventDefault();cycleTab(1)}else if(e.key==="Escape")dkAct("b")});
+
+
+/* ---------- Jouer en ligne / ROM par URL ---------- */
+function addByUrl(){
+ const opts=Object.keys(CON).filter(k=>k!=="app"&&k!=="h5").map(k=>`<option value="${k}">${CON[k][0]}</option>`).join("");
+ openDlg(`<h2>Jouer en ligne</h2>
+ <div class="row"><label>Adresse (URL)</label><input type="text" id="ru" placeholder="https://…/jeu.iso"></div>
+ <div class="row"><label>Console</label><select id="rc" style="flex:1"><option value="">Détecter</option>${opts}</select></div>
+ <div class="lim">Le jeu est téléchargé puis lancé directement (2 à 3 Go possibles). « Jouer » ne l'enregistre pas ; « Ajouter » le garde dans la bibliothèque avec son image. Le serveur doit autoriser l'accès (CORS). Utilisez uniquement des jeux que vous possédez.</div>
+ <div id="ri" class="mu"></div><div id="prog"><i></i></div>
+ <div class="row"><button class="btn play" id="rg">▶ Jouer en ligne</button><button class="btn" id="ra">Ajouter à la bibliothèque</button><button class="btn g" id="rx">Fermer</button></div>`);
+ $("#rx").onclick=()=>dlg.close();
+ const go=async keep=>{
+  const u=$("#ru").value.trim();if(!/^https?:\/\//i.test(u))return alert("L'adresse doit commencer par http:// ou https://");
+  const fn=decodeURIComponent(u.split("?")[0].split("/").pop())||"jeu.bin";let con=$("#rc").value||guess(fn);
+  if(!con||AMB.includes((fn.split(".").pop()||"").toLowerCase()))con=$("#rc").value||await askConsole(fn);if(!con)return;
+  $("#rg").disabled=$("#ra").disabled=true;
+  try{
+   const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);
+   const tot=+r.headers.get("content-length")||0,rd=r.body.getReader(),parts=[];let got=0;
+   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    $("#ri").textContent=mb(got)+(tot?" / "+mb(tot):"");$("#prog i").style.width=tot?Math.round(got/tot*100)+"%":"50%"}
+   const f=new File(parts,fn),id=crypto.randomUUID();if(con==="psx"&&f.size>5e7&&/\.(iso|img|bin)$/i.test(f.name))con=await sniff(f);
+   const g={id,name:fn.replace(/\.[^.]+$/,"").replace(/\s*[\[(][^\])]*[\])]/g,"").replace(/_+/g," ").trim()||fn,con,file:fn,size:f.size,added:Date.now(),fav:false,time:0,plays:0,cat:""};
+   if(keep){await idb("roms","readwrite",s=>s.put(f,id));await save(g);games.push(g);autoCover(g);dlg.close();render();updateStorage();toast("Ajouté : "+g.name)}
+   else{g.temp=true;dlg.close();play(id,{g,rom:f})}
+  }catch(e){$("#rg").disabled=$("#ra").disabled=false;alert("Échec : "+(e.name==="QuotaExceededError"?"espace de stockage insuffisant.":(e.message||e)+" (réseau ou CORS : le serveur doit autoriser l'accès)"))}
+ };
+ $("#rg").onclick=()=>go(false);$("#ra").onclick=()=>go(true);
+}
+$("#dkimg").onclick=$("#imgb").onclick=async()=>{toast("Recherche des images…");let n=0;for(const g of games.filter(x=>!CU[x.id]&&!isApp(x))){await autoCover(g);if(CU[g.id])n++}toast(n+" image(s) trouvée(s)")};
+$("#urlb").onclick=addByUrl;$("#dkurl").onclick=addByUrl;
+
+
+/* ---------- Effet PS5 : inclinaison, reflet, focus au survol ---------- */
+const SEL=".tile,.card,.tb button,.nav";
+function tilt(e){const t=e.target.closest&&e.target.closest(SEL);if(!t)return;
+ const k=t.matches(".nav,.tb button")?6:14,r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ t.style.setProperty("--rx",((.5-y)*k).toFixed(1)+"deg");t.style.setProperty("--ry",((x-.5)*k).toFixed(1)+"deg");
+ t.style.setProperty("--mx",(x*100).toFixed(0)+"%");t.style.setProperty("--my",(y*100).toFixed(0)+"%");
+ if(e.pointerType==="mouse"&&(e.movementX||e.movementY)&&t.matches(".tile,.tb button")&&document.activeElement!==t)t.focus({preventScroll:true})}
+function untilt(e){const t=e.target.closest&&e.target.closest(SEL);if(t&&!t.contains(e.relatedTarget)){t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg")}}
+["#dks","#grid",".tb","#nav"].forEach(i=>{$(i).addEventListener("pointermove",tilt);$(i).addEventListener("pointerout",untilt)});
+
+
+/* ---------- Images du jeu sélectionné ---------- */
+async function setBgImg(id,f){const g=games.find(x=>x.id===id),bm=await createImageBitmap(f),k=Math.min(1,1280/bm.width),c=document.createElement("canvas");
+ c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));g.bg=b;await save(g);if(BU[id])URL.revokeObjectURL(BU[id]);BU[id]=URL.createObjectURL(b);updateStorage()}
+function imgDlg(id){const g=games.find(x=>x.id===id);if(!g)return;
+ const done=()=>{render();const h=games.find(x=>x.id===id);if(h&&dkFocus===id)dkInfo(h);imgDlg(id)};
+ openDlg(`<h2>Images : ${esc(g.name)}</h2>
+ <div class="ipv"><div><small>Jaquette</small><div class="pv" style="${cvs(g,hue(g.name))}"></div></div><div><small>Fond d'écran</small><div class="pv wide" style="${BU[id]?`background:url(${BU[id]}) center/cover`:"background:#0d141c"}"></div></div></div>
+ <div class="row"><button class="btn" id="i1">Importer une jaquette…</button><button class="btn" id="i2">Importer un fond…</button></div>
+ <div class="row"><button class="btn g" id="i3">Retirer la jaquette</button><button class="btn g" id="i4">Retirer le fond</button><button class="btn g" id="i5">Recherche auto</button></div>
+ <div class="row"><button class="btn g" id="ix">Fermer</button></div>
+ <input type="file" id="f1" accept="image/*" hidden><input type="file" id="f2" accept="image/*" hidden>`);
+ $("#ix").onclick=()=>dlg.close();$("#i1").onclick=()=>$("#f1").click();$("#i2").onclick=()=>$("#f2").click();
+ const fail=x=>alert("Image non enregistrée : "+(x.message||x));
+ $("#f1").onchange=async e=>{const f=e.target.files[0];if(f){try{await setCover(id,f);done()}catch(x){fail(x)}}};
+ $("#f2").onchange=async e=>{const f=e.target.files[0];if(f){try{await setBgImg(id,f);done()}catch(x){fail(x)}}};
+ $("#i3").onclick=async()=>{delete g.cover;g.tried=Date.now();await save(g);if(CU[id])URL.revokeObjectURL(CU[id]);delete CU[id];done()};
+ $("#i4").onclick=async()=>{delete g.bg;await save(g);if(BU[id])URL.revokeObjectURL(BU[id]);delete BU[id];done()};
+ $("#i5").onclick=async()=>{toast("Recherche…");delete PR[id];await autoCover(g);done()}}
+$("#dkimgs").onclick=()=>{const g=games.find(x=>x.id===dkFocus);g?imgDlg(g.id):toast("Sélectionnez d'abord un jeu")};
+
+
+/* ---------- Sauvegardes de l'émulateur : export / import (autre appareil) ---------- */
+const b64e=u=>{let t="";for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)};
+const b64d=t=>{const x=atob(t),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u};
+async function ser(v){
+ if(v instanceof Blob)return{$b:b64e(new Uint8Array(await v.arrayBuffer())),t:v.type};
+ if(v instanceof ArrayBuffer)return{$ab:b64e(new Uint8Array(v))};
+ if(ArrayBuffer.isView(v))return{$ta:v.constructor.name,d:b64e(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))};
+ if(v instanceof Date)return{$d:+v};
+ if(Array.isArray(v)){const o=[];for(const x of v)o.push(await ser(x));return o}
+ if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=await ser(v[k]);return o}
+ return v}
+function de(v){
+ if(Array.isArray(v))return v.map(de);
+ if(v&&typeof v==="object"){
+  if("$b"in v)return new Blob([b64d(v.$b)],{type:v.t});
+  if("$ab"in v)return b64d(v.$ab).buffer;
+  if("$ta"in v){const u=b64d(v.d);return v.$ta==="Uint8Array"?u:new self[v.$ta](u.buffer)}
+  if("$d"in v)return new Date(v.$d);
+  const o={};for(const k in v)o[k]=de(v[k]);return o}
+ return v}
+const rq=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const openDb=(n,v,up)=>new Promise((ok,ko)=>{const r=v?indexedDB.open(n,v):indexedDB.open(n);if(up)r.onupgradeneeded=()=>up(r.result);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);r.onblocked=()=>ko(new Error("base bloquée par un autre onglet"))});
+async function dbList(){try{return(await indexedDB.databases()).map(d=>d.name)}catch(e){return null}}
+async function saveDbNames(){const l=(await dbList())||["EmulatorJS-states","EmulatorJS-saves"];
+ return l.filter(n=>n&&n!=="retrohub"&&(/^EmulatorJS/i.test(n)||n.startsWith("/"))&&!/(roms?|bios|core)/i.test(n.split("/").pop()))}
+async function exportSaves(){
+ if(cur)return toast("Quittez le jeu en cours d'abord");
+ const parts=[new TextEncoder().encode("RHSVv001\n")];let nrec=0;
+ try{
+  toast("Préparation des sauvegardes…");
+  for(const n of await saveDbNames()){const db=await openDb(n),st=[];
+   for(const sn of[...db.objectStoreNames]){const os=db.transaction(sn,"readonly").objectStore(sn),ks=await rq(os.getAllKeys()),vs=await rq(os.getAll()),r=[];
+    for(let i=0;i<ks.length;i++){r.push({k:await ser(ks[i]),v:await ser(vs[i])});nrec++}
+    st.push({n:sn,kp:os.keyPath,ai:os.autoIncrement,r})}
+   const ver=db.version;db.close();parts.push(new TextEncoder().encode(JSON.stringify({db:n,ver,st})+"\n"))}
+  if(!nrec)return toast("Aucune sauvegarde trouvée sur cet appareil (jouez et sauvegardez d'abord)");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(parts));a.download="RetroHub-sauvegardes-"+new Date().toISOString().slice(0,10)+".rhsave";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  toast(nrec+" élément(s) de sauvegarde exporté(s)");
+ }catch(e){alert("Exportation des sauvegardes échouée : "+(e.message||e))}}
+async function importSaves(f){
+ if(cur)return toast("Quittez le jeu en cours d'abord");
+ try{
+  const L=(await f.text()).split("\n").filter(Boolean);
+  if(L[0]!=="RHSVv001")throw new Error("fichier de sauvegardes non reconnu");
+  if(!confirm("Importer ces sauvegardes ?\n\nCelles qui portent le même nom que des sauvegardes déjà présentes sur cet appareil seront remplacées."))return;
+  const ex=new Set(await dbList()||[]);let n=0;
+  for(const line of L.slice(1)){const m=JSON.parse(line);let db;
+   const mk=d=>{for(const t of m.st)if(!d.objectStoreNames.contains(t.n))d.createObjectStore(t.n,t.kp?{keyPath:t.kp,autoIncrement:!!t.ai}:{autoIncrement:!!t.ai})};
+   if(!ex.has(m.db))db=await openDb(m.db,m.ver||1,mk);
+   else{db=await openDb(m.db);if(m.st.some(t=>!db.objectStoreNames.contains(t.n))){const v=db.version+1;db.close();db=await openDb(m.db,v,mk)}}
+   await new Promise((ok,ko)=>{const t=db.transaction(m.st.map(x=>x.n),"readwrite");
+    for(const x of m.st){const os=t.objectStore(x.n);for(const r of x.r){if(os.keyPath)os.put(de(r.v));else os.put(de(r.v),de(r.k));n++}}
+    t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});db.close()}
+  toast(n+" élément(s) de sauvegarde importé(s)");
+ }catch(e){alert("Importation des sauvegardes échouée : "+(e.message||e))}}
+
+
+/* ---------- recherche rapide, jeu au hasard, statistiques ---------- */
+function palette(){
+ openDlg(`<h2>Aller à…</h2><input type="text" id="pq" placeholder="Nom d'un jeu ou d'une application…" style="width:100%"><div id="pl"></div>`);
+ let sel=0,res=[];
+ const draw=()=>{const q=$("#pq").value.toLowerCase();res=games.filter(g=>g.name.toLowerCase().includes(q)).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,8);sel=Math.max(0,Math.min(sel,res.length-1));
+  $("#pl").innerHTML=res.map((g,i)=>`<button class="pk${i===sel?" on":""}" data-i="${i}"><span class="pc" style="${cvs(g,hue(g.name))}"></span><b>${esc(g.name)}</b><small>${CON[g.con][0]}</small></button>`).join("")||'<p class="mu">Aucun résultat</p>'};
+ draw();$("#pq").oninput=()=>{sel=0;draw()};
+ $("#pq").onkeydown=e=>{if(e.key==="ArrowDown"){sel++;draw();e.preventDefault()}else if(e.key==="ArrowUp"){sel--;draw();e.preventDefault()}else if(e.key==="Enter"&&res[sel]){dlg.close();play(res[sel].id)}};
+ $("#pl").onclick=e=>{const b=e.target.closest("button");if(b){dlg.close();play(res[+b.dataset.i].id)}};
+ $("#pq").focus()}
+function randomGame(){const l=games.filter(g=>!isApp(g)&&g.con!=="big");if(!l.length)return toast("Aucun jeu à lancer");const g=l[Math.random()*l.length|0];toast("🎲 "+g.name);setTimeout(()=>play(g.id),800)}
+function stats(){
+ const gs=games.filter(g=>!isApp(g)),tot=gs.reduce((a,g)=>a+(g.time||0),0),pl=gs.reduce((a,g)=>a+(g.plays||0),0),sz=gs.reduce((a,g)=>a+(g.size||0),0),
+  top=[...gs].sort((a,b)=>(b.time||0)-(a.time||0)).filter(g=>g.time).slice(0,5),by={};gs.forEach(g=>by[g.con]=(by[g.con]||0)+1);const mx=Math.max(1,...Object.values(by));
+ openDlg(`<h2>Statistiques</h2>
+ <div class="kp"><div><b>${gs.length}</b><small>jeux</small></div><div><b>${fmtT(tot)}</b><small>de jeu</small></div><div><b>${pl}</b><small>parties</small></div><div><b>${mb(sz)}</b><small>stockés</small></div></div>
+ <h3>Les plus joués</h3>${top.map(g=>`<div class="br"><span>${esc(g.name)}</span><i style="width:${Math.max(4,g.time/top[0].time*100)}%"></i><em>${fmtT(g.time)}</em></div>`).join("")||'<p class="mu">Pas encore de temps de jeu.</p>'}
+ <h3>Par console</h3>${Object.entries(by).map(([k,v])=>`<div class="br"><span>${CON[k][0]}</span><i style="width:${v/mx*100}%"></i><em>${v}</em></div>`).join("")}
+ <div class="row"><button class="btn g" id="sc">Fermer</button></div>`);
+ $("#sc").onclick=()=>dlg.close()}
+$("#thmb").onclick=$("#dkthm").onclick=cycleTheme;$("#palb").onclick=$("#dkpal").onclick=palette;$("#rndb").onclick=$("#dkrnd").onclick=randomGame;$("#stb").onclick=$("#dkst").onclick=stats;
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(!cur&&!dlg.open)palette()}});
+
+
+/* ---------- Écran de démarrage ---------- */
+function chime(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),t=c.currentTime,v=.14*(S.vol||.7);
+ [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),a=t+i*.1;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.04);g.gain.exponentialRampToValueAtTime(.0001,a+1.2);o.connect(g);g.connect(c.destination);o.start(a);o.stop(a+1.3)});
+ setTimeout(()=>c.close(),2600)}catch(e){}}
+(function(){const sp=$("#splash");if(!sp)return;
+ try{if(sessionStorage.getItem("rh-boot")){sp.remove();return}sessionStorage.setItem("rh-boot","1")}catch(e){}
+ let done=0;const key=e=>{e.stopPropagation();e.preventDefault();hide(1)};
+ function hide(snd){if(done)return;done=1;if(snd)chime();sp.classList.add("out");removeEventListener("keydown",key,true);setTimeout(()=>sp.remove(),800)}
+ addEventListener("keydown",key,true);sp.addEventListener("pointerdown",()=>hide(1));setTimeout(()=>hide(0),4500)})();
+
+
+/* ---------- Sons de l'interface (façon PS5) ---------- */
+const SFX=(()=>{let c=null,last=0,lastEl=null;
+ const ctx=()=>{try{if(!c)c=new(window.AudioContext||window.webkitAudioContext)();if(c.state==="suspended")c.resume();return c}catch(e){return null}};
+ const on=()=>S.sfx!==false&&!cur&&document.visibilityState==="visible";
+ function tone(f1,f2,d,v,type,at){const a=ctx();if(!a||a.state!=="running")return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*(S.vol||.7),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+ return{nav(el){if(!on())return;const n=performance.now();if(n-last<55||el===lastEl)return;last=n;lastEl=el;tone(620+Math.random()*60,980,.07,.1,"triangle")},
+  ok(){if(!on())return;tone(520,520,.09,.12,"sine");tone(780,780,.16,.12,"sine",.07)},
+  unlock(){ctx()}}})();
+const SX=".tile,.card,.tb button,.nav,.btn,.pk,.thm button,dialog button";
+document.addEventListener("focusin",e=>{const t=e.target.closest&&e.target.closest(SX);if(t)SFX.nav(t)},true);
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(SX);if(t)SFX.nav(t)},true);
+document.addEventListener("pointerdown",e=>{SFX.unlock();const t=e.target.closest&&e.target.closest("button,.card,.tile,.nav");if(t)SFX.ok()},true);
+document.addEventListener("keydown",e=>{SFX.unlock();if(e.key==="Enter"&&!e.repeat&&e.target.closest&&e.target.closest(SX))SFX.ok()},true);
+
+
+/* ---------- Démarrage ---------- */
+$("#q").oninput=render;$("#sort").onchange=render;
+(async()=>{
+ const s=await idb("kv","readonly",s=>s.get("settings"));if(s)S={...S,...s};pwaSetup();applySettings();
+ games=await idb("games","readonly",s=>s.getAll())||[];
+ for(const g of games){if(g.cover)CU[g.id]=URL.createObjectURL(g.cover);if(g.bg)BU[g.id]=URL.createObjectURL(g.bg)}
+ if(location.protocol==="file:"){const w=$("#warn");w.hidden=false;
+  w.innerHTML=`<span>Mode <b>file://</b> : certaines fonctions peuvent être limitées et le moteur d'émulation nécessite Internet. Détails dans Paramètres.</span><button aria-label="Fermer">✕</button>`;
+  w.querySelector("button").onclick=()=>w.hidden=true}
+ render();
+ (async()=>{let n=0;for(const g of games.filter(x=>!isApp(x)&&(x.con==="psx"||x.con==="psp"||x.con==="big")&&x.size>5e7&&!x.sn&&/\.(iso|img|bin)$/i.test(x.file||""))){try{const r=await idb("roms","readonly",s=>s.get(g.id));if(!r)continue;const c=await sniff(r);g.sn=1;if(c!==g.con){g.con=c;n++}await save(g)}catch(e){}}if(n){render();toast(n+" jeu(x) reclassé(s) selon leur vraie console")}})();
+ (async()=>{for(const g of games.filter(x=>!CU[x.id]&&!isApp(x)&&(!x.tried||Date.now()-x.tried>6048e5)))await autoCover(g)})();
+ try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(x){}
+ const prev=await idb("kv","readonly",s=>s.get("boot"));
+ const keys=new Set(await idb("roms","readonly",s=>s.getAllKeys()));
+ const miss=games.filter(g=>!keys.has(g.id)&&!(isApp(g)&&!g.size)).length;
+ let pm="";
+ if(prev&&prev.n>games.length)pm="Attention : "+(prev.n-games.length)+" jeu(x) présent(s) à la dernière ouverture ont disparu (données de navigation effacées ou autre profil Chrome ?). Restaurez votre dernière exportation dans Paramètres.";
+ else if(miss)pm=miss+" jeu(x) ont leur fiche mais plus leur fichier ROM. Utilisez Paramètres, Vérifier l'intégrité.";
+ updateStorage(!!pm);
+ if(pm)alert(pm);
+ const lb=await idb("kv","readonly",s=>s.get("lastBackup"));
+ if(games.length&&(!lb||Date.now()-lb>2592e6))toast("Pensez à exporter votre bibliothèque (Paramètres)");
+})();
+</script>
+</body>
+</html>
